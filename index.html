@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فريق خبراء المنصات - معرض الأعمال</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>فريق خبراء المنصات</h1>
+    <p>تصميم وتطوير متاجر إلكترونية باحترافية</p>
+  </header>
+
+  <!-- أزرار التحكم بالأقسام -->
+  <div class="tabs">
+    <button onclick="showSection('salla-plus')">متاجر سلة بـلس</button>
+    <button onclick="showSection('shopify')">متاجر سلة برو ثيم مجاني</button>
+    <button onclick="showSection('branding')"> متاجر سله ثيم مدفوع</button>
+    <!-- <button onclick="showSection('services')">متاجر زد </button> -->
+  </div>
+
+  <!-- الأقسام -->
+  <section id="salla-plus" class="content-section active">
+    <h2>متاجر سلة بـلس</h2>
+    <div class="grid">
+      <div class="card" onclick="openModal('الجربوع للقهوة Aljarbua-compressed.pdf')">
+        <img src="3.png" alt="متجر   1">
+      </div>
+      <div class="card" onclick="openModal('Blushé-compressed.pdf')">
+        <img src="20.png" alt="متجر   2">
+      </div>
+    </div>
+  </section>
+
+    <section id="shopify" class="content-section active">
+    <h2>متاجر سلة برو ثيم مجاني</h2>
+    <div class="grid">
+      <div class="card" onclick="openModal('مصب تجربة قهوة سعودية مميزة-compressed.pdf')">
+        <img src="5.png" alt="متجر    1">
+      </div>
+      <div class="card" onclick="openModal('mood83-compressed.pdf')">
+        <img src="4.png" alt="متجر    2">
+      </div>
+    </div>
+  </section>
+
+    <section id="branding" class="content-section active">
+    <h2>متاجر سله ثيم مدفوع</h2>
+    <div class="grid">
+      <div class="card" onclick="openModal('زبت زيتون روماني بعل-compressed.pdf')">
+        <img src="7.png" alt="متجر    1">
+      </div>
+      <div class="card" onclick="openModal('أوريليا متجر منتجات الرقمية-compressed.pdf')">
+        <img src="6.png" alt="متجر    2">
+      </div>
+            <div class="card" onclick="openModal('ايفركير-compressed.pdf')">
+        <img src="9.png" alt="متجر    2">
+      </div>
+            <div class="card" onclick="openModal('Fiora - فيورا-compressed.pdf')">
+        <img src="1.png" alt="متجر    2">
+      </div>
+            <div class="card" onclick="openModal('ريحانة - مستلزمات الفنادق وشقق الإيجار اليومي-compressed.pdf')">
+        <img src="2.png" alt="متجر    2">
+      </div>
+            <div class="card" onclick="openModal('متجر عشق الجمال-compressed.pdf')">
+        <img src="8.png" alt="متجر    2">
+      </div>
+            <div class="card" onclick="openModal('A to Z.pdf')">
+        <img src="10.png" alt="متجر    2">
+      </div>
+                  <div class="card" onclick="openModal('كاميرا مراقبة الأطفال الذكية CuboAi-compressed.pdf')">
+        <img src="15.png" alt="متجر    2">
+      </div>
+    </div>
+  </section>
+
+    <!-- <section id="services" class="content-section active">
+    <h2>متاجر زد </h2>
+    <div class="grid">
+      <div class="card" onclick="openModal('الجربوع للقهوة Aljarbua.pdf')">
+        <img src="3.png" alt="متجر    1">
+      </div>
+      <div class="card" onclick="openModal('Blushé.pdf')">
+        <img src="20.png" alt="متجر   2">
+      </div>
+    </div>
+  </section> -->
+
+
+  <footer>
+    <p>© 2025 فريق خبراء المنصات - جميع الحقوق محفوظة</p>
+  </footer>
+
+  <!-- Modal fullscreen -->
+  <div id="myModal" class="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <iframe class="modal-content" id="modalPdf"></iframe>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
