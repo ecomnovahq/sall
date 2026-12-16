@@ -1002,7 +1002,12 @@
       if (!ul || ul.tagName !== "UL" || ul.classList.contains("sd-facts")) return;
       ul.classList.add("sd-facts");
       var icons = [I.cal, I.check, I.truck, I.shield];
-      $$("li", ul).forEach(function (li, i) { li.insertAdjacentHTML("afterbegin", '<span class="sd-facts__i">' + icons[i % icons.length] + "</span>"); });
+      $$("li", ul).forEach(function (li, i) {
+        var t = el("span", "sd-facts__t");
+        while (li.firstChild) t.appendChild(li.firstChild);
+        li.appendChild(el("span", "sd-facts__i", icons[i % icons.length]));
+        li.appendChild(t);
+      });
     });
     // الأسئلة الشائعة: سؤال وجواب ينطوي
     if (pid === 545795472 || $$("h3", entry).length >= 4) {

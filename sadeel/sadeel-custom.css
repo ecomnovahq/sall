@@ -1068,3 +1068,8 @@ body.page-single .breadcrumbs { max-width: 1120px; margin-inline: auto; }
 .sd-dr-call svg { width: 24px; height: 24px; color: var(--sd-gold); }
 .sd-dr-call span { display: flex; flex-direction: column; font-size: 14px; }
 .sd-dr-call small { font: 500 13px var(--sd-mono); color: var(--sd-gold); text-align: right; }
+
+.sd-pg .content-entry ul, .sd-pg .content-entry ol, .sd-pg .content-entry li { list-style: none !important; }
+.sd-pg .content-entry li::marker { content: none; }
+.sd-pg .content-entry [style*="color"] { color: inherit !important; }
+.sd-facts__t { flex: 1; min-width: 0; }
