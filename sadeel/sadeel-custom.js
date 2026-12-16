@@ -138,14 +138,19 @@
   function askLin(text, occ) {
     var L = lin();
     if (L) { if (occ && L.start) L.start({ occ: occ }); else if (text && L.ask) L.ask(text); else L.open(); return true; }
+    // لين لسه ما تحمّلت: نحمّلها الحين ونفتحها أول ما تجهز (آخر طلب بس)
     loadLin();
-    var t0 = Date.now();
-    var iv = setInterval(function () {
-      if (lin()) { clearInterval(iv); askLin(text, occ); }
-      else if (Date.now() - t0 > 15000) clearInterval(iv);
-    }, 200);
+    linPending = { text: text, occ: occ };
+    if (!linWait) {
+      var t0 = Date.now();
+      linWait = setInterval(function () {
+        if (lin()) { clearInterval(linWait); linWait = null; var q = linPending; linPending = null; if (q) askLin(q.text, q.occ); }
+        else if (Date.now() - t0 > 15000) { clearInterval(linWait); linWait = null; linPending = null; }
+      }, 150);
+    }
     return true;
   }
+  var linPending = null, linWait = null;
   // كاش بسيط في المتصفح (الزيارة الثانية تطلع فورية)
   function cacheGet(k, ttl) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); if (v && Date.now() - v.t < (ttl || 432e5)) return v.d; } catch (e) {} return null; }
   function cacheSet(k, d) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
