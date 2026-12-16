@@ -527,7 +527,14 @@
       $("[data-go]", note).addEventListener("click", doCalc);
       hin.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doCalc(); } });
       wrap.classList.add("sd-has-chips");
-      sel.addEventListener("change", function () { syncChips(opt, sel); });
+      sel.addEventListener("change", function () { box.classList.remove("sd-need"); syncChips(opt, sel); });
+      // بدل فقاعة المتصفح (تطلع بالإنجليزي أحيانًا وفوق قائمة مخفية): ننبه على الأزرار نفسها
+      sel.addEventListener("invalid", function (e) {
+        e.preventDefault();
+        box.classList.remove("sd-need"); void box.offsetWidth; box.classList.add("sd-need");
+        box.setAttribute("data-msg", "اختاري طولك أول");
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
       // سلة تختار أول طول تلقائيًا (50)، فنلغيه عشان ما تنطلب عباية بطول غلط بالغلط
       if (sel.value && $('option[value=""]', sel)) setSelect(sel, "");
       if (sv) pickLen(sv.len, false, box);

@@ -595,3 +595,9 @@ salla-product-options.sd-has-chips { background: var(--sd-card) !important; bord
 .sd-has-chips .s-product-options-option-label { margin-bottom: 0 !important; }
 form.sd-nolen .sticky-product-bar .out-of-stock { font-size: 0 !important; color: transparent !important; }
 form.sd-nolen .sticky-product-bar .out-of-stock::after { content: "اختاري الطول أول"; font-size: 14px; font-weight: 500; color: var(--sd-plum); }
+form.sd-nolen .sticky-product-bar .out-of-stock { opacity: 1 !important; }
+.sd-sizes.sd-need { position: relative; animation: sdNeed .45s ease 2; }
+.sd-sizes.sd-need button:not(:disabled) { border-color: var(--sd-red) !important; }
+.sd-sizes.sd-need::after { content: attr(data-msg); flex-basis: 100%; order: 99; color: var(--sd-red); font-size: 13px; font-weight: 600; }
+@keyframes sdNeed { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .sd-sizes.sd-need { animation: none; } }
