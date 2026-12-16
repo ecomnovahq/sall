@@ -853,7 +853,7 @@
   }
   function policyUrl() {
     var a = $$("a").filter(function (x) { return /الاستبدال|الإستبدال|الاسترجاع|الإسترجاع/.test(x.textContent); })[0];
-    return a ? a.href : "";
+    return a ? a.href : ORIGIN + "/" + encodeURIComponent("سياسة-الإستبدال-والإسترجاع") + "/page-1590441823";
   }
   function closeDrawer() { var x = $(".site-nav-drawer__close"); if (x) x.click(); }
   function enhanceDrawer() {
