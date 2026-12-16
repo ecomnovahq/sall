@@ -1955,6 +1955,8 @@ async function start() {
   const on = (cs0.getPropertyValue('--color-primary-reverse') || '').trim() || '#ffffff';
   const host = document.createElement('div'); host.id = 'lin-advisor'; host.style.cssText = 'position:static';
   document.body.appendChild(host);
+  // ثيمات سلة الجديدة (React) قد تشيل العناصر الغريبة من body أثناء التهيئة، فنرجّع لين
+  new MutationObserver(() => { if (!host.isConnected && document.body) document.body.appendChild(host); }).observe(document.body, { childList: true });
   const R = host.attachShadow({ mode: 'open' });
   const SEND = '<svg viewBox="0 0 24 24"><path d="M3 12l18-8-7 18-2-8z" fill="currentColor"/></svg>';
   R.innerHTML = '<style>' + css(pri, on) + SCHOOL_CSS + '</style><div class="root" style="--spr:url(\'' + SPRITE + '\');--lin-font:' + esc(getComputedStyle(document.body).fontFamily).replace(/;/g, '') + ', system-ui, sans-serif">' +
