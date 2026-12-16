@@ -1252,3 +1252,68 @@ form.sd-nolen .sticky-product-bar { cursor: pointer; }
    لين تضغط العميلة زر بنفسها (JS يضيف sd-acted)، وبعدها أي رسالة تطلع عادي */
 html:not(.sd-acted) body.product-single [data-sonner-toaster] [data-sonner-toast],
 html:not(.sd-acted) body.product-single [data-sonner-toaster] > li { display: none !important; }
+
+
+/* =========================================================
+   خفة الجوال
+   ========================================================= */
+@media (max-width: 767px) {
+  /* تغبيش الهيدر الثابت يعاد رسمه مع كل حركة تمرير وهو أثقل شي على الجوال: لون سادة بداله */
+  .site-header__bar, .site-header__bar-outer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--sd-paper) !important; }
+  .sd-modal__bg { backdrop-filter: none !important; }
+  /* الأقسام اللي تحت ما تنرسم إلا لما تقرب من الشاشة */
+  .sd-sizer, .sd-linband, .sd-perksec, footer.store-footer { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+  /* حركات مستمرة ما لها داعي في الجوال */
+  .sd-htag { animation: sd-fade .6s 1s both !important; }
+}
+
+/* زر لين المؤقت في الجوال (نفس مكان وحجم زر لين): أول ضغطة تحمّل لين وتفتحها */
+.sd-linfab {
+  position: fixed; left: 16px; bottom: calc(14px + var(--lin-lift, 0px)); z-index: 2147482999;
+  width: var(--lin-fab, 60px); height: var(--lin-fab, 60px); padding: 0; border: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; animation: sd-fade .4s ease both;
+}
+.sd-linfab::before { content: ""; position: absolute; left: 13%; right: 13%; bottom: 4%; height: 63%; border-radius: 50%; background: radial-gradient(circle at 50% 60%, var(--lin-glow, #E9D3A8) 0 58%, transparent 60%); opacity: .55; }
+.sd-linfab .sd-lin { position: absolute; inset: 0 0 4px; }
+.sd-linfab.is-loading::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%;
+  border: 2px solid rgba(107, 35, 64, .2); border-top-color: var(--sd-plum); animation: sd-spin .8s linear infinite;
+}
+@keyframes sd-spin { to { transform: rotate(360deg); } }
+body.menu-opened .sd-linfab, html.sd-lock .sd-linfab { display: none !important; }
+
+/* =========================================================
+   مميزات المتجر (ليش سَديل؟) — من سياسات المتجر المعتمدة فقط
+   ========================================================= */
+.sd-perks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.sd-perk {
+  display: flex; flex-direction: column; gap: 8px; padding: 22px 20px; background: var(--sd-card);
+  border: 1px solid var(--sd-line); color: var(--sd-ink) !important; text-decoration: none !important;
+  transition: border-color .2s, transform .2s var(--sd-ease);
+}
+.sd-perk:hover { border-color: var(--sd-plum); transform: translateY(-2px); }
+.sd-perk__i { width: 44px; height: 44px; display: grid; place-items: center; background: var(--sd-sand); color: var(--sd-plum); flex: none; }
+.sd-perk__i svg { width: 24px; height: 24px; }
+.sd-perk b { font-size: 16px; font-weight: 600; line-height: 1.6; }
+.sd-perk small { font-size: 13.5px; line-height: 1.8; color: var(--sd-mute); }
+body.index .sd-ftrust { display: none !important; }
+@media (max-width: 1000px) { .sd-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .sd-perks { gap: 10px; }
+  .sd-perk { padding: 14px 12px; gap: 6px; }
+  .sd-perk__i { width: 38px; height: 38px; }
+  .sd-perk__i svg { width: 21px; height: 21px; }
+  .sd-perk b { font-size: 14px; line-height: 1.55; }
+  .sd-perk small { font-size: 12px; line-height: 1.7; }
+}
+
+/* صفحة المنتج: مميزات مختصرة تحت زر لين */
+.sd-pperks { list-style: none !important; margin: 14px 0 0 !important; padding: 0 !important; border: 1px solid var(--sd-line); background: var(--sd-card); }
+.sd-pperks li { list-style: none !important; margin: 0 !important; }
+.sd-pperks li::marker { content: none; }
+.sd-pperks li + li { border-top: 1px solid var(--sd-line); }
+.sd-pperks a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--sd-ink) !important; text-decoration: none !important; }
+.sd-pperks .sd-perk__i { width: 36px; height: 36px; }
+.sd-pperks .sd-perk__i svg { width: 20px; height: 20px; }
+.sd-pperks b { display: block; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.sd-pperks small { display: block; font-size: 12px; line-height: 1.6; color: var(--sd-mute); }

@@ -62,7 +62,8 @@
     shield: ic('<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
     cal: ic('<rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
     check: ic('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
-    arrow: ic('<path d="M15 6l-6 6 6 6"/>')
+    arrow: ic('<path d="M15 6l-6 6 6 6"/>'),
+    card: ic('<rect x="2.5" y="5.5" width="19" height="13" rx="1.5"/><path d="M2.5 9.5h19M6 15h4"/>')
   };
   var HERO_PID = 688754577;   // نجد
   var SWATCH_PID = 839029575; // زخرف
@@ -84,20 +85,41 @@
     s.id = "sadeel-lin-js";
     s.src = CDN + "lin.js";
     s.async = true;
+    s.onload = linLoaded;
     (document.head || document.documentElement).appendChild(s);
   }
-  (function scheduleLin() {
-    var evs = ["pointerdown", "touchstart", "keydown", "scroll"], done = false;
-    function go() {
-      if (done) return;
-      done = true;
-      evs.forEach(function (ev) { window.removeEventListener(ev, go, true); });
-      loadLin();
-    }
-    evs.forEach(function (ev) { window.addEventListener(ev, go, { capture: true, passive: true }); });
-    if (document.readyState === "complete") setTimeout(go, 2000);
-    else window.addEventListener("load", function () { setTimeout(go, 2000); });
-  })();
+  // بعد ما تتحمل لين: نشيل الزر المؤقت، وفي الجوال نوقف وميض الهالة (يرسم كل فريم ويثقّل التمرير)
+  function linLoaded() {
+    var n = 0, iv = setInterval(function () {
+      var host = document.getElementById("lin-advisor");
+      if (host && host.shadowRoot) {
+        clearInterval(iv);
+        if (MOBILE && !host.shadowRoot.getElementById("sd-lin-lite")) {
+          var st = document.createElement("style");
+          st.id = "sd-lin-lite";
+          st.textContent = ".glow{animation:none!important;opacity:.55}";
+          host.shadowRoot.appendChild(st);
+        }
+        var ph = document.getElementById("sd-linfab");
+        if (ph) ph.remove();
+      } else if (++n > 100) clearInterval(iv);
+    }, 100);
+  }
+  function whenIdle(fn, ms) {
+    function go() { if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 3000 }); else setTimeout(fn, 200); }
+    if (document.readyState === "complete") setTimeout(go, ms);
+    else window.addEventListener("load", function () { setTimeout(go, ms); });
+  }
+  if (MOBILE) {
+    // الجوال: لين (≈450KB جافاسكربت) ما تشتغل إلا لما العميلة تضغط عليها.
+    // نحمّل الملف بهدوء في الخلفية (بدون تشغيل) عشان تفتح بسرعة لما تنضغط
+    whenIdle(function () {
+      if (document.getElementById("sadeel-lin-js") || document.getElementById("sd-lin-pf")) return;
+      var l = document.createElement("link");
+      l.id = "sd-lin-pf"; l.rel = "prefetch"; l.as = "script"; l.href = CDN + "lin.js";
+      document.head.appendChild(l);
+    }, 4000);
+  } else whenIdle(loadLin, 1500);
   // الثيم يعيد كتابة style حق <html>، فنحط المتغيرات في <style> خاص فينا
   var LIFT = 0;
   var varsEl = document.createElement("style");
@@ -140,6 +162,8 @@
     if (L) { if (occ && L.start) L.start({ occ: occ }); else if (text && L.ask) L.ask(text); else L.open(); return true; }
     // لين لسه ما تحمّلت: نحمّلها الحين ونفتحها أول ما تجهز (آخر طلب بس)
     loadLin();
+    var ph = document.getElementById("sd-linfab");
+    if (ph) ph.classList.add("is-loading");
     linPending = { text: text, occ: occ };
     if (!linWait) {
       var t0 = Date.now();
@@ -439,7 +463,7 @@
       '<div class="sd-piece"><div class="sd-piece__in">' +
         '<div class="sd-vtape" aria-hidden="true"></div>' +
         '<div class="sd-vtape-n" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span><span>150</span></div>' +
-        '<div class="sd-frame"><a class="sd-frame__ph" data-hero-link href="' + esc(OCC[2].url) + '"><img data-hero-img alt="عباية نجد من سَديل"></a><span class="sd-frame__cut" aria-hidden="true"></span><span class="sd-notch sd-notch--t" aria-hidden="true"></span><span class="sd-notch sd-notch--b" aria-hidden="true"></span></div>' +
+        '<div class="sd-frame"><a class="sd-frame__ph" data-hero-link href="' + esc(OCC[2].url) + '"><img data-hero-img alt="عباية نجد من سَديل" fetchpriority="high" decoding="async"></a><span class="sd-frame__cut" aria-hidden="true"></span><span class="sd-notch sd-notch--t" aria-hidden="true"></span><span class="sd-notch sd-notch--b" aria-hidden="true"></span></div>' +
         '<span class="sd-thread" aria-hidden="true"></span>' +
         '<a class="sd-htag" data-hero-link href="' + esc(OCC[2].url) + '"><span class="sd-tag"><i></i><span><strong data-hero-name>نجد</strong><em data-hero-price></em></span></span></a>' +
         '<span class="sd-slip" style="right:-24px;top:170px;--r:2deg;animation-delay:1.3s">قصّة بشت تنسدل</span>' +
@@ -447,6 +471,19 @@
         '<div class="sd-swatch"><img class="sd-pinked" data-swatch-img alt="تفصيلة تطريز"><span>تفصيلة التطريز</span></div>' +
       "</div></div>" +
     "</div>";
+  }
+  var PERKS = [
+    [I.truck, "نوصل لكل مدن المملكة", "الشحن من جدة، والتكلفة تطلع لك قبل الدفع", 255296139],
+    [I.back, "استبدال واسترجاع خلال 5 أيام", "وإذا فيه عيب أو غلط منّا نعوضك", 1590441823],
+    [I.ruler, "أطوال من 50 لين 60", "وحاسبة تطلع لك رقم عبايتك من طولك", 1495048596],
+    [I.card, "ادفعي بالطريقة اللي تناسبك", "مدى، فيزا وماستركارد، وApple Pay", 255296139]
+  ];
+  function perksHTML() {
+    return '<div class="sd-wrap">' +
+      '<div class="sd-head"><div>' + mk("04", "ليش سَديل؟") + '<h2 class="sd-h2">تسوّقي وانتي مرتاحة</h2></div></div>' +
+      '<div class="sd-perks">' + PERKS.map(function (p) {
+        return '<a class="sd-perk" href="' + esc(pageUrl(p[3])) + '"><span class="sd-perk__i">' + p[0] + "</span><b>" + p[1] + "</b><small>" + p[2] + "</small></a>";
+      }).join("") + "</div></div>";
   }
   function occHTML() {
     return '<div class="sd-wrap">' +
@@ -461,7 +498,7 @@
   function sizerHTML() {
     var ticks = [145, 150, 155, 160, 165, 170, 175, 180].map(function (c) { return "<span>" + c + "</span>"; }).join("");
     return '<div class="sd-wrap">' +
-      '<div class="sd-sizer__head"><div style="max-width:620px;display:flex;flex-direction:column;gap:14px">' + mk("04", "المقاس") +
+      '<div class="sd-sizer__head"><div style="max-width:620px;display:flex;flex-direction:column;gap:14px">' + mk("05", "المقاس") +
         '<h2 class="sd-h2">مقاسك بالطول، مو بالحرف</h2><p>حرّكي المؤشر على المتر لين طولك، ونقول لك رقم عبايتك. نحفظه لك، وتلقينه جاهز في صفحة كل عباية.</p></div>' +
         '<div style="display:flex;align-items:flex-end;gap:6px"><div class="sd-bubble">مو متأكدة؟ قيسي من أعلى الكتف لين الكعب، أو قولي لي طولك وأحسبها لك.</div><div class="sd-sizer__lin">' + linFace("think") + "</div></div></div>" +
       '<div class="sd-tape"><div class="sd-tape__ticks">' + ticks + '</div><div class="sd-tape__pin" data-pin><span><b data-cm>160</b> سم</span></div><label for="sdh" class="sd-sr">طولك بالسنتيمتر</label><input type="range" id="sdh" min="145" max="180" step="1" value="160"></div>' +
@@ -472,7 +509,7 @@
   function linbandHTML() {
     return '<div class="sd-sadu" aria-hidden="true"></div><div class="sd-wrap">' +
       '<div class="sd-linband__face">' + linFace("abaya") + "</div>" +
-      '<div class="sd-linband__txt">' + mk("05", "لين، مستشارتك") +
+      '<div class="sd-linband__txt">' + mk("06", "لين، مستشارتك") +
         "<h2>محتارة؟ لين تختار معك.</h2>" +
         "<p>قولي لها وين رايحة وكم ميزانيتك وطولك، وتطلع لك العبايات اللي تناسبك من تشكيلتنا، مع سبب كل اختيار. وتقدرين تضيفين للسلة من المحادثة نفسها.</p>" +
         "<ul><li>تفهم كلامك العادي</li><li>تحسب طولك</li><li>تقارن بين القصّات</li><li>تضيف للسلة</li></ul>" +
@@ -552,9 +589,13 @@
     var band = el("section", "sd-linband");
     band.setAttribute("data-sd-home", "1");
     band.innerHTML = linbandHTML();
+    var perks = el("section", "sd-sec sd-perksec");
+    perks.setAttribute("data-sd-home", "1");
+    perks.innerHTML = perksHTML();
     var after = latest || wrap;
     after.parentNode.insertBefore(band, after.nextSibling);
     after.parentNode.insertBefore(sizer, after.nextSibling);
+    after.parentNode.insertBefore(perks, after.nextSibling);
 
     // الأحداث
     $$("[data-occ]", hero).forEach(function (b) {
@@ -605,8 +646,8 @@
       }
       if (sp && !MOBILE) $("[data-swatch-img]", hero).src = img(sp.image && sp.image.url, 400);
     });
-    // صورة الهيرو من الكاش فورًا (الزيارة الثانية)
-    var hc = cacheGet("sd-hero");
+    // صورة الهيرو تبدأ تحميل فورًا: من الكاش، وإلا الصورة المعروفة لعباية «نجد»
+    var hc = cacheGet("sd-hero", 6048e5) || { src: "https://res.cloudinary.com/duwdjzges/image/upload/w_" + (MOBILE ? 800 : 1000) + ",c_limit,f_auto,q_auto/v1778396396/products/ase2xvsy4nd2gmlhd5o1.jpg", name: "نجد", price: 149, url: "" };
     if (hc && hc.src) {
       $("[data-hero-img]", hero).src = hc.src;
       var hn = splitName(hc.name);
@@ -768,6 +809,13 @@
       btn.type = "button";
       btn.addEventListener("click", function () { askLin("وش رأيك في " + nm + "؟"); });
       form.parentNode.insertBefore(btn, form.nextSibling);
+    }
+    if (form && !$(".sd-pperks", mc)) {
+      var pk = el("ul", "sd-pperks", [PERKS[0], PERKS[1], PERKS[3]].map(function (p) {
+        return '<li><a href="' + esc(pageUrl(p[3])) + '"><span class="sd-perk__i">' + p[0] + "</span><span><b>" + p[1] + "</b><small>" + p[2] + "</small></span></a></li>";
+      }).join(""));
+      var ref = $(".sd-pask", mc);
+      (ref || form).parentNode.insertBefore(pk, (ref || form).nextSibling);
     }
   }
   /* ---------- نافذة منبثقة (جدول المقاسات + حاسبة المقاس) ---------- */
@@ -1022,6 +1070,17 @@
   }
 
   /* ---------- التشغيل ---------- */
+  // زر لين المؤقت في الجوال (خفيف): أول ضغطة تحمّل لين وتفتحها
+  function linPlaceholder() {
+    if (!MOBILE || lin() || document.getElementById("sd-linfab") || !body()) return;
+    if (document.getElementById("lin-advisor")) return;
+    var b = el("button", "sd-linfab", linFace("wave"));
+    b.id = "sd-linfab";
+    b.type = "button";
+    b.setAttribute("aria-label", "اسألي لين، مستشارتك");
+    b.addEventListener("click", function () { askLin(); });
+    body().appendChild(b);
+  }
   var actedPath = null;
   function apply() {
     if (!body()) return;
@@ -1040,7 +1099,7 @@
     try { if (isPage("product-index")) enhanceCategory(); } catch (e) { console.warn("[sadeel] category", e); }
     try { if (isPage("product-single")) enhanceProduct(); } catch (e) { console.warn("[sadeel] product", e); }
     try { sizeChips(); } catch (e) { console.warn("[sadeel] sizes", e); }
-    try { liftLin(); } catch (e) { console.warn("[sadeel] lift", e); }
+    try { liftLin(); linPlaceholder(); } catch (e) { console.warn("[sadeel] lift", e); }
     try { enhanceDrawer(); enhanceBottomBar(); if (body().classList.contains("menu-opened")) fillDrawerTiles(); } catch (e) { console.warn("[sadeel] drawer", e); }
     try { enhanceInfoPage(); } catch (e) { console.warn("[sadeel] page", e); }
     try { enhanceCart(); enhanceEmpty(); } catch (e) { console.warn("[sadeel] cart", e); }
@@ -1293,9 +1352,9 @@
       var ms = Date.now() - t0, ok = false, main = $("#main-content");
       if (isPage("index")) {
         var hi = $("[data-hero-img]");
-        ok = !!(hi && ((hi.complete && hi.naturalWidth > 0) || ms > 1500));
-      } else ok = !!(main && main.children.length && ms > 150);
-      if (ok || ms > 2500) { requestAnimationFrame(function () { requestAnimationFrame(ready); }); return; }
+        ok = !!(hi && ((hi.complete && hi.naturalWidth > 0) || ms > 700));
+      } else ok = !!(main && main.children.length && ms > 100);
+      if (ok || ms > 1200) { requestAnimationFrame(function () { requestAnimationFrame(ready); }); return; }
       setTimeout(tick, 80);
     })();
 
