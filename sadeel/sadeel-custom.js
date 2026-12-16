@@ -10,7 +10,7 @@
   window.__sadeelInit = true;
 
   /* ---------- الإعدادات ---------- */
-  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@688bf8410eaca39b8d95355ebce6c4803f553517/sadeel/";
+  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@289aff9198899be2392efe4131415f54e1ae7368/sadeel/";
   var SPRITE = CDN + "lin-sprite.webp";
   var ORIGIN = location.origin;
   var STORE_ID = 783859196;
@@ -570,7 +570,16 @@
     try { if (isPage("product-index")) enhanceCategory(); } catch (e) { console.warn("[sadeel] category", e); }
     try { if (isPage("product-single")) enhanceProduct(); } catch (e) { console.warn("[sadeel] product", e); }
     try { sizeChips(); } catch (e) { console.warn("[sadeel] sizes", e); }
+    try { liftLin(); } catch (e) { console.warn("[sadeel] lift", e); }
   }
+  // في الجوال: نرفع لين فوق شريط التنقل السفلي عشان ما تغطيه
+  function liftLin() {
+    var bb = $(".mobile-bottom-bar");
+    var h = 0;
+    if (bb && getComputedStyle(bb).display !== "none" && bb.offsetHeight) h = bb.offsetHeight + 6;
+    doc.documentElement.style.setProperty("--lin-lift", h + "px");
+  }
+  window.addEventListener("resize", function () { try { liftLin(); } catch (e) {} });
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(apply, 120); }
   function boot() {

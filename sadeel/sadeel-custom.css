@@ -197,7 +197,7 @@ body [class^="sicon-"], body [class*=" sicon-"] { font-family: "sallaicons" !imp
 .sd-askl:hover { border-color: var(--sd-plum); }
 .sd-av { position: relative; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: var(--sd-sand); flex: none; }
 .sd-av .sd-lin { position: absolute; width: 68px; height: 68px; left: -17px; top: -4px; }
-@media (max-width: 1100px) { .sd-askl span:not(.sd-av) { display: none; } .sd-askl { padding: 0 4px; } }
+@media (max-width: 1100px) { .sd-askl > span:not(.sd-av) { display: none; } .sd-askl { padding: 0 4px; } }
 
 /* القائمة الجانبية في الجوال */
 .mm-spn, .mm-ocd__content, .site-header__drawer, [class*="mobile-menu"] { background: var(--sd-card) !important; }
