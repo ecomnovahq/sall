@@ -6,11 +6,23 @@
    ========================================================= */
 (function () {
   "use strict";
+  // معاينة نسخة تجريبية في متصفح واحد فقط (للتطوير): localStorage.setItem("sadeel-dev", "<commit>")
+  try {
+    var dev = localStorage.getItem("sadeel-dev");
+    if (dev && /^[0-9a-f]{7,40}$/.test(dev) && !window.__sadeelDev) {
+      window.__sadeelDev = dev;
+      var base = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@" + dev + "/sadeel/";
+      var dl = document.createElement("link"); dl.rel = "stylesheet"; dl.href = base + "sadeel-custom.css"; document.head.appendChild(dl);
+      var ds = document.createElement("script"); ds.src = base + "sadeel-custom.js"; document.head.appendChild(ds);
+      return;
+    }
+  } catch (e) {}
   if (window.__sadeelInit) return;
   window.__sadeelInit = true;
+  var MOBILE = window.matchMedia && matchMedia("(max-width: 767px)").matches;
 
   /* ---------- الإعدادات ---------- */
-  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@289aff9198899be2392efe4131415f54e1ae7368/sadeel/";
+  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@8b081fc7782dbf093f60f7f618ee2b4ced3ed210/sadeel/";
   var SPRITE = CDN + "lin-sprite.webp";
   var ORIGIN = location.origin;
   var STORE_ID = 783859196;
@@ -32,7 +44,7 @@
   /* ---------- لين ---------- */
   window.LIN_CONFIG = Object.assign({
     name: "لين",
-    maxTeasers: 3,
+    maxTeasers: MOBILE ? 0 : 3,
     freeText: true,
     complements: true,
     sprite: SPRITE
@@ -154,7 +166,7 @@
   function enhanceFooter() {
     wordmark($("footer.store-footer .store-footer__logo"));
     var desc = $("footer.store-footer .store-footer__desc");
-    if (desc && !desc.dataset.sd && /^\s*سَديل\s*SADEEL\s*$/.test(desc.textContent)) {
+    if (desc && /^\s*سَديل\s*SADEEL\s*$/.test(desc.textContent)) {
       desc.dataset.sd = "1";
       desc.textContent = "عبايات سودا بقصّات وتفاصيل مختارة لكل مشوار: دوام، عزيمة، زواج، تخرّج، وعمرة. ولين، مستشارتك، تختار معك العباية والطول المناسب.";
     }
@@ -482,15 +494,18 @@
   function initShelf(sec) {
     var tabs = $$("[role=tab]", sec), grid = $(".sd-shelf__grid", sec), all = $("[data-all]", sec), panel = $("#sd-shelf-panel", sec);
     var cur = null;
-    function show(k, focus) {
+    function show(k, focus, user) {
       var t = SHELF.filter(function (x) { return x.k === k; })[0] || SHELF[0];
       cur = t.k;
       tabs.forEach(function (b) {
         var on = b.getAttribute("data-tab") === t.k;
         b.setAttribute("aria-selected", on ? "true" : "false");
         b.tabIndex = on ? 0 : -1;
-        if (on && focus) b.focus();
-        if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+        if (on && focus) b.focus({ preventScroll: true });
+        if (on && user) {
+          var row = b.parentNode, br = b.getBoundingClientRect(), rr = row.getBoundingClientRect();
+          if (br.left < rr.left || br.right > rr.right) row.scrollBy({ left: br.left < rr.left ? br.left - rr.left - 16 : br.right - rr.right + 16, behavior: "smooth" });
+        }
       });
       panel.setAttribute("aria-labelledby", "sdt-" + t.k);
       all.textContent = t.all;
@@ -511,14 +526,14 @@
       });
     }
     tabs.forEach(function (b, i) {
-      b.addEventListener("click", function () { show(b.getAttribute("data-tab")); });
+      b.addEventListener("click", function () { show(b.getAttribute("data-tab"), false, true); });
       b.addEventListener("keydown", function (e) {
         var d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; // RTL
         if (e.key === "Home") d = -i; if (e.key === "End") d = tabs.length - 1 - i;
         if (!d) return;
         e.preventDefault();
         var n = tabs[(i + d + tabs.length) % tabs.length];
-        show(n.getAttribute("data-tab"), true);
+        show(n.getAttribute("data-tab"), true, true);
       });
     });
     show("new");
@@ -549,23 +564,12 @@
       if (parts[1]) { h1.innerHTML = '<span class="sd-n">' + esc(parts[0]) + '</span><span class="sd-f">' + esc(parts[1]) + "</span>"; }
       h1.dataset.sd = "1";
     }
-    // جدول الأطوال في الوصف
+    // جدول الأطوال في الوصف صار مكرر (عندنا أزرار الطول + جدول المقاسات المنبثق)، فنخفيه
     $$("article.article--main h3", mc).forEach(function (h3) {
-      if (!/اختاري طولك/.test(h3.textContent)) return;
-      var ul = h3.nextElementSibling;
-      while (ul && ul.tagName !== "UL") ul = ul.nextElementSibling;
-      if (ul && !ul.classList.contains("sd-size-ul")) {
-        ul.classList.add("sd-size-ul");
-        $$("li", ul).forEach(function (li) {
-          var b = $("b", li);
-          if (!b) return;
-          var rest = li.textContent.replace(b.textContent, "").replace(/^[\s:：]+/, "");
-          li.innerHTML = "<b>" + esc(b.textContent) + "</b><span>" + esc(rest) + "</span>";
-          li.dataset.len = b.textContent.trim();
-          li.title = "اختاري طول " + b.textContent.trim();
-          li.addEventListener("click", function () { pickLen(li.dataset.len, true); });
-        });
-      }
+      if (!/اختاري طولك/.test(h3.textContent) || h3.classList.contains("sd-hide")) return;
+      h3.classList.add("sd-hide");
+      var n = h3.nextElementSibling;
+      while (n && n.tagName !== "H3") { n.classList.add("sd-hide"); n = n.nextElementSibling; }
     });
     // زر لين
     var form = $("form.product-form", mc);
@@ -587,7 +591,21 @@
       return b ? !b.disabled : null;
     };
   }
-  var openModalEl = null;
+  var openModalEl = null, lockY = 0;
+  function lockScroll(on) {
+    var b = doc.body, h = doc.documentElement;
+    if (on) {
+      lockY = window.scrollY || h.scrollTop || 0;
+      b.style.position = "fixed"; b.style.top = -lockY + "px"; b.style.left = "0"; b.style.right = "0"; b.style.width = "100%";
+      h.classList.add("sd-lock");
+    } else {
+      b.style.position = ""; b.style.top = ""; b.style.left = ""; b.style.right = ""; b.style.width = "";
+      h.classList.remove("sd-lock");
+      var prev = h.style.scrollBehavior; h.style.scrollBehavior = "auto";
+      window.scrollTo(0, lockY);
+      h.style.scrollBehavior = prev;
+    }
+  }
   function modal(title, cls) {
     if (openModalEl) openModalEl.close();
     var back = doc.activeElement;
@@ -601,7 +619,7 @@
     function close() {
       if (!m.parentNode) return;
       m.classList.add("is-out");
-      doc.documentElement.classList.remove("sd-lock");
+      lockScroll(false);
       doc.removeEventListener("keydown", onKey, true);
       setTimeout(function () { m.remove(); }, 220);
       openModalEl = null;
@@ -618,8 +636,8 @@
     m.addEventListener("click", function (e) { if (e.target.closest("[data-x]")) close(); });
     m.addEventListener("click", function (e) { e.stopPropagation(); });
     doc.addEventListener("keydown", onKey, true);
+    lockScroll(true);
     doc.body.appendChild(m);
-    doc.documentElement.classList.add("sd-lock");
     setTimeout(function () { panel.focus({ preventScroll: true }); }, 30);
     openModalEl = { el: m, body: $(".sd-modal__b", m), close: close };
     return openModalEl;
@@ -761,14 +779,18 @@
         box.scrollIntoView({ behavior: "smooth", block: "center" });
       });
       // سلة تختار أول طول تلقائيًا (50)، فنلغيه عشان ما تنطلب عباية بطول غلط بالغلط
-      if (sel.value && $('option[value=""]', sel)) setSelect(sel, "");
-      if (sv) pickLen(sv.len, false, box);
+      var want = "";
+      if (sv) {
+        var sb = $$("button", box).filter(function (x) { return x.dataset.len === String(sv.len) && !x.disabled; })[0];
+        if (sb) want = sb.dataset.v;
+      }
+      if ($('option[value=""]', sel) && sel.value !== want) setSelect(sel, want);
       syncChips(opt, sel);
     }
   }
   function setSelect(sel, v) {
+    if (sel.value === v) return;
     sel.value = v;
-    sel.dispatchEvent(new Event("input", { bubbles: true }));
     sel.dispatchEvent(new Event("change", { bubbles: true }));
   }
   function syncChips(opt, sel) {
@@ -812,13 +834,69 @@
     try { if (isPage("product-single")) enhanceProduct(); } catch (e) { console.warn("[sadeel] product", e); }
     try { sizeChips(); } catch (e) { console.warn("[sadeel] sizes", e); }
     try { liftLin(); } catch (e) { console.warn("[sadeel] lift", e); }
+    try { enhanceDrawer(); enhanceBottomBar(); } catch (e) { console.warn("[sadeel] drawer", e); }
+  }
+  function enhanceBottomBar() {
+    $$(".mobile-bottom-bar__item").forEach(function (it) {
+      if (it.dataset.sd) return;
+      var t = $$("span", it).filter(function (x) { return !x.children.length && /القائمة الرئيسية/.test(x.textContent); })[0];
+      if (t) { t.textContent = "الأقسام"; it.dataset.sd = "1"; }
+    });
+  }
+  function policyUrl() {
+    var a = $$("a").filter(function (x) { return /الاستبدال|الإستبدال|الاسترجاع|الإسترجاع/.test(x.textContent); })[0];
+    return a ? a.href : "";
+  }
+  function closeDrawer() { var x = $(".site-nav-drawer__close"); if (x) x.click(); }
+  function enhanceDrawer() {
+    var root = $(".site-nav-drawer-root");
+    if (!root) return;
+    wordmark($(".site-nav-drawer__brand", root));
+    var list = $(".site-nav-drawer__panel .site-nav-drawer__list", root);
+    if (!list || list.dataset.sd) return;
+    list.dataset.sd = "1";
+    root.classList.add("sd-drawer");
+    var intro = el("div", "sd-dr-intro", mk("·", "الأقسام") + "<b>وين رايحة؟</b><span>اختاري مشوارك، ونوريك قصّاته.</span>");
+    list.parentNode.insertBefore(intro, list);
+    $$("a.site-nav-drawer__link", list).forEach(function (a) {
+      var o = null, path = "";
+      try { path = decodeURIComponent(new URL(a.href).pathname); } catch (e) {}
+      OCC.forEach(function (x) { if (path.indexOf("/c" + x.id) !== -1) o = x; });
+      a.classList.add("sd-dl");
+      var label = $("span", a);
+      var im = el("span", "sd-dl__im", '<img alt="" loading="lazy">');
+      a.insertBefore(im, a.firstChild);
+      if (label) label.classList.add("sd-dl__t");
+      if (o) {
+        if (label) label.innerHTML = "<b>" + esc(label.textContent.trim()) + "</b><small>" + esc(o.nt) + "</small>";
+        fetchCategory(o.id).then(function (ls) {
+          var p = ls[Math.min(1, ls.length - 1)];
+          if (p && p.image) $("img", im).src = img(p.image.url, 240);
+        });
+      }
+    });
+    var extra = el("div", "sd-dr-extra",
+      '<button type="button" class="sd-dr-lin"><span class="sd-av">' + linFace("wave") + '</span><span><b>محتارة؟ لين تختار معك</b><small>قولي لها وين رايحة وطولك، وتطلع لك الأنسب.</small></span></button>' +
+      '<div class="sd-dr-links">' +
+        '<button type="button" data-dr-chart>' + IC_RULER + "جدول المقاسات</button>" +
+        (policyUrl() ? '<a href="' + esc(policyUrl()) + '">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>' + "الاستبدال خلال 5 أيام</a>" : "") +
+        '<a href="tel:+966568666715"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>' + "اتصلي بنا</a>" +
+      "</div>");
+    list.parentNode.appendChild(extra);
+    $(".sd-dr-lin", extra).addEventListener("click", function () { closeDrawer(); setTimeout(function () { askLin(); }, 250); });
+    $("[data-dr-chart]", extra).addEventListener("click", function () { closeDrawer(); setTimeout(function () { openChart(null); }, 250); });
   }
   // في الجوال: نرفع لين فوق شريط التنقل السفلي عشان ما تغطيه
   function liftLin() {
-    var bb = $(".mobile-bottom-bar");
-    var h = 0;
-    if (bb && getComputedStyle(bb).display !== "none" && bb.offsetHeight) h = bb.offsetHeight + 6;
-    doc.documentElement.style.setProperty("--lin-lift", h + "px");
+    var h = 0, vh = window.innerHeight;
+    $$(".mobile-bottom-bar, .sticky-product-bar, section.sticky-product-bar").forEach(function (b) {
+      var cs = getComputedStyle(b);
+      if (cs.display === "none" || cs.visibility === "hidden" || !(cs.position === "fixed" || cs.position === "sticky")) return;
+      var r = b.getBoundingClientRect();
+      if (r.height && r.bottom >= vh - 4) h = Math.max(h, vh - r.top + 6);
+    });
+    if (h > 0) doc.documentElement.style.setProperty("--lin-lift", Math.round(h) + "px");
+    else doc.documentElement.style.removeProperty("--lin-lift");
   }
   window.addEventListener("resize", function () { try { liftLin(); } catch (e) {} });
   // الهوية فاتحة فقط: لو الزائرة اختارت الداكن قبل، نرجّعه فاتح
