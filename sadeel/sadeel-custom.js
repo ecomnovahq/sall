@@ -57,7 +57,15 @@
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
   })();
-  document.documentElement.style.setProperty("--sd-lin-sprite", 'url("' + SPRITE + '")');
+  // الثيم يعيد كتابة style حق <html>، فنحط المتغيرات في <style> خاص فينا
+  var LIFT = 0;
+  var varsEl = document.createElement("style");
+  varsEl.id = "sd-vars";
+  function setVars() {
+    varsEl.textContent = ':root{--sd-lin-sprite:url("' + SPRITE + '");' + (LIFT > 0 ? "--lin-lift:" + LIFT + "px;" : "") + "}";
+    if (!varsEl.parentNode) (document.head || document.documentElement).appendChild(varsEl);
+  }
+  setVars();
 
   /* ---------- أدوات ---------- */
   var doc = document;
@@ -895,8 +903,8 @@
       var r = b.getBoundingClientRect();
       if (r.height && r.bottom >= vh - 4) h = Math.max(h, vh - r.top + 6);
     });
-    if (h > 0) doc.documentElement.style.setProperty("--lin-lift", Math.round(h) + "px");
-    else doc.documentElement.style.removeProperty("--lin-lift");
+    h = Math.round(h);
+    if (h !== LIFT || !varsEl.parentNode) { LIFT = h; setVars(); }
   }
   window.addEventListener("resize", function () { try { liftLin(); } catch (e) {} });
   // الهوية فاتحة فقط: لو الزائرة اختارت الداكن قبل، نرجّعه فاتح
