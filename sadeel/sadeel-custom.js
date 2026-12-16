@@ -398,7 +398,6 @@
         });
       }
     });
-    sizeChips(mc);
     // زر لين
     var form = $("form.product-form", mc);
     if (form && !$(".sd-pask", mc)) {
@@ -409,10 +408,11 @@
       form.parentNode.insertBefore(btn, form.nextSibling);
     }
   }
-  function sizeChips(mc) {
-    var wrap = $(".s-product-options-wrapper", mc);
-    if (!wrap) return;
-    $$(".s-product-options-option", wrap).forEach(function (opt) {
+  function sizeChips() {
+    $$(".s-product-options-wrapper").forEach(function (wrap) { $$(".s-product-options-option", wrap).forEach(function (opt) { chipsFor(wrap, opt); }); });
+  }
+  function chipsFor(wrap, opt) {
+    {
       var label = $(".s-product-options-option-label", opt);
       var sel = $("select", opt);
       if (!sel || !label || !/الطول|المقاس|size/i.test(label.textContent)) return;
@@ -455,9 +455,11 @@
       hin.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doCalc(); } });
       wrap.classList.add("sd-has-chips");
       sel.addEventListener("change", function () { syncChips(opt, sel); });
+      // سلة تختار أول طول تلقائيًا (50)، فنلغيه عشان ما تنطلب عباية بطول غلط بالغلط
+      if (sel.value && $('option[value=""]', sel)) setSelect(sel, "");
+      if (sv) pickLen(sv.len, false, box);
       syncChips(opt, sel);
-      if (!sel.value && sv) pickLen(sv.len, false);
-    });
+    }
   }
   function setSelect(sel, v) {
     sel.value = v;
@@ -471,8 +473,8 @@
       b.setAttribute("aria-checked", on ? "true" : "false");
     });
   }
-  function pickLen(len, scroll) {
-    var b = $$(".sd-sizes button").filter(function (x) { return x.dataset.len === String(len) && !x.disabled; })[0];
+  function pickLen(len, scroll, scope) {
+    var b = $$(".sd-sizes button", scope).filter(function (x) { return x.dataset.len === String(len) && !x.disabled; })[0];
     if (b) { b.click(); if (scroll) b.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
 
@@ -494,6 +496,7 @@
     try { if (isPage("index")) buildHome(); } catch (e) { console.warn("[sadeel] home", e); }
     try { if (isPage("product-index")) enhanceCategory(); } catch (e) { console.warn("[sadeel] category", e); }
     try { if (isPage("product-single")) enhanceProduct(); } catch (e) { console.warn("[sadeel] product", e); }
+    try { sizeChips(); } catch (e) { console.warn("[sadeel] sizes", e); }
   }
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(apply, 120); }

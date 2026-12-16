@@ -347,6 +347,8 @@ body.product-single article.article--main ul.sd-size-ul li b { font: 500 20px va
 .sd-sizes-note button { border: 0; background: none; color: var(--sd-plum); border-bottom: 1.5px dashed var(--sd-plum); padding: 0 0 2px; cursor: pointer; font-size: 13px; }
 .s-product-options-wrapper.sd-has-chips select,
 .s-product-options-wrapper.sd-has-chips .s-product-options-option-content > div { position: absolute !important; opacity: 0 !important; pointer-events: none !important; height: 0 !important; overflow: hidden; }
+.s-product-options-wrapper.sd-has-chips .s-product-options-option { display: flex !important; flex-direction: column; align-items: stretch; gap: 4px; }
+.s-product-options-wrapper.sd-has-chips .s-product-options-option-content { height: 0; overflow: hidden; margin: 0 !important; }
 .s-product-options-option-label b { font-size: 15px; font-weight: 600; color: var(--sd-ink); }
 .s-product-options-option-label small { color: var(--sd-mute); }
 
