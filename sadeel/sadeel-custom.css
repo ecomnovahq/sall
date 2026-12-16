@@ -1243,3 +1243,8 @@ html.sd-ready::before, html.sd-ready::after { opacity: 0; visibility: hidden; an
    احتياط: لو JS ما اشتغل، تظهر بعد 6 ثواني */
 .s-product-card-image img:not([data-sd-src]) { display: none; animation: sd-img-fallback 0s linear 6s forwards; }
 @keyframes sd-img-fallback { to { display: block; } }
+
+form.sd-nolen .sticky-product-bar .out-of-stock { cursor: pointer; }
+@media (max-width: 767px) {
+  form.sd-nolen .sticky-product-bar .out-of-stock::after { content: "اختاري الطول أول ←"; }
+}

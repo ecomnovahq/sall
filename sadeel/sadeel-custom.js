@@ -973,7 +973,23 @@
         var sb = $$("button", box).filter(function (x) { return x.dataset.len === String(sv.len) && !x.disabled; })[0];
         if (sb) want = sb.dataset.v;
       }
-      if ($('option[value=""]', sel) && sel.value !== want) setSelect(sel, want);
+      if ($('option[value=""]', sel) && sel.value !== want) {
+        if (want) setSelect(sel, want);
+        // بدون حدث change: الحدث يخلي سلة تفحص الطول الافتراضي (50 النافد) وتطلع رسالة «الكمية غير متوفرة»
+        else sel.value = "";
+      }
+      // «اختاري الطول أول» في الشريط الثابت: الضغط عليها يودّيها لأزرار الطول
+      var frm = sel.closest("form"), oos = frm && $(".sticky-product-bar .out-of-stock", frm);
+      if (oos && !oos.dataset.sd) {
+        oos.dataset.sd = "1";
+        oos.setAttribute("role", "button");
+        oos.addEventListener("click", function () {
+          if (!frm.classList.contains("sd-nolen")) return;
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+          box.classList.remove("sd-need"); void box.offsetWidth; box.classList.add("sd-need");
+          box.setAttribute("data-msg", "اختاري طولك من هنا");
+        });
+      }
       syncChips(opt, sel);
     }
   }
