@@ -1088,3 +1088,42 @@ body.page-single .breadcrumbs { max-width: 1120px; margin-inline: auto; }
 }
 .sd-flin span:last-child { white-space: nowrap; }
 .sd-dr { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* =====================================================================
+   السلة + الحالة الفاضية
+   ===================================================================== */
+.sd-carthead { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 18px; }
+.sd-carthead h2 { margin: 0; font-size: clamp(26px, 3vw, 36px) !important; font-weight: 600 !important; color: var(--sd-ink); }
+.sd-carthead p { margin: 0; color: var(--sd-mute); font-size: 15px; }
+body.cart .cart-titles { display: none !important; }
+body.cart .cart-item { background: var(--sd-card); border: 1px solid var(--sd-line) !important; padding: 18px !important; margin-bottom: 12px; border-radius: 0 !important; }
+body.cart .cart-item img { width: 84px !important; height: 112px !important; object-fit: cover !important; object-position: center 15% !important; border-radius: 0 !important; }
+body.cart .cart-item .sd-n { font-size: 18px; }
+body.cart .cart-item .sd-f { font-size: 13px; }
+body.cart .cart-item .s-product-options-wrapper { margin-top: 12px; }
+body.cart div.sticky > div:has(.cart-submit-wrap) { background: var(--sd-card) !important; border: 1px solid var(--sd-line) !important; box-shadow: 0 18px 40px -28px rgba(28, 26, 29, .35) !important; border-radius: 0 !important; padding: 22px !important; outline: 1.5px dashed rgba(107, 35, 64, .3); outline-offset: -8px; }
+body.cart .cart-submit-wrap .s-button-element { min-height: 52px !important; border-radius: 0 !important; font-size: 16px !important; }
+.sd-cart-trust { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed rgba(107, 35, 64, .25); }
+.sd-cart-trust p { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 13px; color: var(--sd-soft); line-height: 1.7; }
+.sd-cart-trust svg { width: 20px; height: 20px; color: var(--sd-plum); flex: none; margin-top: 2px; }
+.sd-cart-trust a { color: var(--sd-plum) !important; border-bottom: 1px dashed var(--sd-plum); }
+.sd-cart-more { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 14px; color: var(--sd-plum) !important; border: 0 !important; margin-top: 4px; }
+.sd-cart-more svg { width: 16px; height: 16px; transform: scaleX(-1); }
+.sd-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px 0 60px !important; }
+.sd-empty > .icon, .sd-empty > i { width: 84px !important; height: 84px !important; display: grid !important; place-items: center; font-size: 36px !important; background: var(--sd-sand) !important; color: var(--sd-plum) !important; border-radius: 50% !important; }
+.sd-empty > p { margin: 16px 0 4px !important; font-size: 26px !important; font-weight: 600 !important; color: var(--sd-ink) !important; }
+.sd-empty__x { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; }
+.sd-empty__sub { color: var(--sd-mute); font-size: 15px; }
+.sd-empty__occ { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sd-empty__act { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sd-empty__sug { width: 100%; margin-top: 26px; text-align: right; }
+.sd-empty__sug > b { display: block; font-size: 22px; font-weight: 600; margin-bottom: 16px; color: var(--sd-ink); }
+.sd-empty__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 700px) {
+  .sd-empty__grid { display: flex; overflow-x: auto; gap: 12px; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding-inline: 16px; }
+  .sd-empty__grid::-webkit-scrollbar { display: none; }
+  .sd-empty__grid .sd-pc { flex: 0 0 58%; scroll-snap-align: start; }
+  .sd-empty > p { font-size: 22px !important; }
+  body.cart .cart-item { padding: 14px !important; }
+  body.cart .cart-item img { width: 72px !important; height: 96px !important; }
+}

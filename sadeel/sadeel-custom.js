@@ -913,6 +913,7 @@
     try { liftLin(); } catch (e) { console.warn("[sadeel] lift", e); }
     try { enhanceDrawer(); enhanceBottomBar(); } catch (e) { console.warn("[sadeel] drawer", e); }
     try { enhanceInfoPage(); } catch (e) { console.warn("[sadeel] page", e); }
+    try { enhanceCart(); enhanceEmpty(); } catch (e) { console.warn("[sadeel] cart", e); }
   }
   function enhanceBottomBar() {
     $$(".mobile-bottom-bar__item").forEach(function (it) {
@@ -972,6 +973,64 @@
     });
     $("[data-dr-lin]", wrap).addEventListener("click", function () { closeDrawer(); setTimeout(function () { askLin(); }, 250); });
     $("[data-dr-chart]", wrap).addEventListener("click", function () { closeDrawer(); setTimeout(function () { openChart(null); }, 250); });
+  }
+
+  /* ---------- السلة ---------- */
+  function enhanceCart() {
+    if (!isPage("cart")) return;
+    var sub = $(".cart-submit-wrap");
+    var layout = sub && sub.closest(".container") && $(".cart-item") ? $(".cart-item").closest(".flex-col") : null;
+    if (layout && !$(".sd-carthead")) {
+      var n = $$(".cart-item").length;
+      var h = el("div", "sd-carthead", mk("·", "سلتك") + "<h2>سلتك فيها " + (n === 1 ? "قطعة وحدة" : n === 2 ? "قطعتين" : n + " قطع") + '</h2><p>راجعي الطول لكل عباية قبل ما تكملين الطلب.</p>');
+      layout.parentNode.insertBefore(h, layout);
+    }
+    $$(".cart-item").forEach(function (it) {
+      if (it.dataset.sd) return;
+      it.dataset.sd = "1";
+      var a = $$("a", it).filter(function (x) { return x.textContent.trim().length > 2 && !x.querySelector("img"); })[0];
+      if (a) {
+        var parts = splitName(a.textContent);
+        if (parts[1]) a.innerHTML = '<span class="sd-n">' + esc(parts[0]) + '</span><span class="sd-f">' + esc(parts[1]) + "</span>";
+      }
+      var im = $("img", it);
+      if (im && /res\.cloudinary\.com/.test(im.src) && !im.dataset.sdSrc) { im.dataset.sdSrc = "1"; var big = img(im.src, 320); if (big !== im.src) im.src = big; }
+    });
+    if (sub && !$(".sd-cart-trust")) {
+      var t = el("div", "sd-cart-trust",
+        '<p>' + I.back + '<span>استبدال واسترجاع خلال 5 أيام <a href="' + esc(pageUrl(1590441823)) + '">التفاصيل</a></span></p>' +
+        "<p>" + I.truck + "<span>نوصل لكل مدن المملكة، والتكلفة تظهر في الخطوة الجاية</span></p>" +
+        "<p>" + I.shield + "<span>دفع آمن عبر بوابات الدفع في سلة</span></p>" +
+        '<a class="sd-cart-more" href="' + esc(ALL_URL) + '">' + I.arrow + "<span>كمّلي التسوق</span></a>");
+      sub.parentNode.insertBefore(t, sub.nextSibling);
+    }
+  }
+  /* الحالة الفاضية (السلة، المفضلة، نتائج البحث) */
+  function enhanceEmpty() {
+    $$(".no-content-placeholder").forEach(function (ph) {
+      if (ph.dataset.sd) return;
+      ph.dataset.sd = "1";
+      ph.classList.add("sd-empty");
+      var cart = isPage("cart");
+      if (cart) { var p = $("p", ph); if (p) p.textContent = "سلتك فاضية"; }
+      var x = el("div", "sd-empty__x",
+        (cart ? '<span class="sd-empty__sub">ابدئي من مشوارك، أو خلي لين تختار معك.</span>' : '<span class="sd-empty__sub">جربي تختارين مشوارك، أو اسألي لين.</span>') +
+        '<div class="sd-empty__occ">' + OCC.map(function (o) { return '<a class="sd-chip" href="' + esc(o.url) + '">' + o.t + "</a>"; }).join("") + "</div>" +
+        '<div class="sd-empty__act"><a class="sd-btn" href="' + esc(ALL_URL) + '">تصفحي العبايات</a><button type="button" class="sd-btn sd-btn--ghost" data-lin>اسألي لين</button></div>' +
+        '<div class="sd-empty__sug"><b>ممكن تعجبك</b><div class="sd-empty__grid"></div></div>');
+      ph.appendChild(x);
+      var back = $("a.btn", ph);
+      if (back) back.style.display = "none";
+      $("[data-lin]", x).addEventListener("click", function () { askLin(); });
+      fetchLatest().then(function (list) {
+        var g = $(".sd-empty__grid", x);
+        g.innerHTML = (list || []).slice(0, 4).map(pcardHTML).join("");
+        $$(".sd-pc", g).forEach(function (card) {
+          var add = $(".sd-pc__add", card), pid = card.id.replace("sd-pc-", "");
+          if (add && !add.disabled) add.addEventListener("click", function () { openQuickPick(card, pid); });
+        });
+      });
+    });
   }
 
   /* ---------- الصفحات التعريفية ---------- */
