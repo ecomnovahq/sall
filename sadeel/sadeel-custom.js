@@ -907,6 +907,12 @@
     if (h !== LIFT || !varsEl.parentNode) { LIFT = h; setVars(); }
   }
   window.addEventListener("resize", function () { try { liftLin(); } catch (e) {} });
+  // شريط «أضف للسلة» الثابت يطلع مع التمرير في صفحة المنتج، فنعيد الحساب أثناء التمرير
+  var liftT = 0;
+  window.addEventListener("scroll", function () {
+    if (liftT) return;
+    liftT = setTimeout(function () { liftT = 0; try { liftLin(); } catch (e) {} }, 180);
+  }, { passive: true });
   // الهوية فاتحة فقط: لو الزائرة اختارت الداكن قبل، نرجّعه فاتح
   function keepLight() {
     var h = doc.documentElement;
