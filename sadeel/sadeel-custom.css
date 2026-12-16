@@ -1127,3 +1127,6 @@ body.cart .cart-submit-wrap .s-button-element { min-height: 52px !important; bor
   body.cart .cart-item { padding: 14px !important; }
   body.cart .cart-item img { width: 72px !important; height: 96px !important; }
 }
+
+/* إخفاء وثيقة العمل الحر من الفوتر (طلب صاحبة المتجر) */
+footer.store-footer .store-footer__trust, footer.store-footer salla-trust-badges { display: none !important; }
