@@ -4,7 +4,7 @@
    الألوان: ورق رملي، برقوقي، عنابي السدو، ذهبي
    ========================================================= */
 
-@import url("https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Aref+Ruqaa:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300..700&family=IBM+Plex+Mono:wght@500&family=Aref+Ruqaa&display=swap");
 
 /* ---------- 1) الهوية ---------- */
 :root {
@@ -603,7 +603,8 @@ form.sd-nolen .sticky-product-bar .out-of-stock { opacity: 1 !important; }
 @media (prefers-reduced-motion: reduce) { .sd-sizes.sd-need { animation: none; } }
 
 /* ============ رفّ المشاوير (بدل قائمة أحدث المنتجات الطويلة) ============ */
-html.sd-shelf-on .s-block--latest-products { display: none !important; }
+/* قائمة «أحدث المنتجات» حق الثيم تنخفي من أول لحظة (بدال ما تنحمل صورها ثم تختفي)، وترجع لو الرف ما اشتغل */
+html:not(.sd-noshelf) body.index .s-block--latest-products, html.sd-shelf-on .s-block--latest-products { display: none !important; }
 .sd-shelf { padding-top: 24px !important; }
 .sd-shelf .sd-head { margin-bottom: 22px; }
 .sd-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 14px; margin-bottom: 18px; border-bottom: 1.5px dashed rgba(107, 35, 64, .25); }
@@ -1148,3 +1149,70 @@ footer.store-footer .store-footer__trust, footer.store-footer salla-trust-badges
   .sd-freeq .sd-in { height: 46px; font-size: 14px; padding: 0 12px; }
   .sd-freeq .sd-btn { min-height: 46px; padding: 0 18px; flex: none; }
 }
+
+
+/* =========================================================
+   شاشة التحميل — تطلع مع أول رسم للصفحة، وتختفي لما الصفحة تجهز
+   (JS يضيف html.sd-ready) وبحد أقصى 3.2 ثانية حتى لو JS ما اشتغل
+   ========================================================= */
+html::before, html::after {
+  position: fixed; z-index: 2147483600; pointer-events: none;
+  opacity: 1; visibility: visible;
+  transition: opacity .45s ease, visibility 0s linear .45s;
+}
+html::before {
+  content: ""; inset: 0;
+  background: var(--sd-paper) var(--sd-sadu) repeat-x 0 100% / 40px 8px;
+  animation: sd-ld-out .45s ease 3.2s forwards;
+}
+html::after {
+  content: "سَديل"; left: 50%; top: 50%; transform: translate(-50%, -58%);
+  font: 600 44px/1.4 var(--sd-font); color: var(--sd-ink); white-space: nowrap;
+  padding: 0 6px 16px;
+  background:
+    linear-gradient(var(--sd-plum), var(--sd-plum)) no-repeat 100% 100% / 0 3px,
+    repeating-linear-gradient(90deg, var(--sd-mute) 0 1px, transparent 1px 8px) no-repeat 0 calc(100% - 5px) / 100% 6px;
+  animation: sd-ld-tape 1.15s var(--sd-ease) infinite, sd-ld-out .45s ease 3.2s forwards;
+}
+html.sd-ready::before, html.sd-ready::after { opacity: 0; visibility: hidden; animation: none; }
+@keyframes sd-ld-tape {
+  0% { background-size: 0 3px, 100% 6px; background-position: 100% 100%, 0 calc(100% - 5px); }
+  55% { background-size: 100% 3px, 100% 6px; background-position: 100% 100%, 0 calc(100% - 5px); }
+  55.01% { background-position: 0 100%, 0 calc(100% - 5px); }
+  100% { background-size: 0 3px, 100% 6px; background-position: 0 100%, 0 calc(100% - 5px); }
+}
+@keyframes sd-ld-out { to { opacity: 0; visibility: hidden; } }
+@media (max-width: 767px) { html::after { font-size: 38px; } }
+@media (prefers-reduced-motion: reduce) {
+  html::after { animation: sd-ld-out .3s ease 3.2s forwards; background-size: 100% 3px, 100% 6px; }
+}
+
+/* =========================================================
+   الجوال: هيرو أوضح (زرّين بدل بطاقة لين الطويلة)، ووصف المنتج يتطوى
+   ========================================================= */
+.sd-hero__cta { display: none; }
+@media (max-width: 767px) {
+  .sd-frame { height: min(50vh, 420px) !important; }
+  .sd-hero h1 { font-size: 28px !important; }
+  .sd-hero__lead { font-size: 14.5px !important; line-height: 1.85 !important; }
+  .sd-hero .sd-lincard { display: none !important; }
+  .sd-hero__cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; opacity: 0; animation: sd-rise .9s .45s forwards; }
+  .sd-hero__cta .sd-btn { min-height: 50px; padding: 0 12px; font-size: 15px; justify-content: center; gap: 8px; width: 100%; }
+  .sd-hero__cta .sd-btn--ghost { border-color: var(--sd-line); background: #fff; color: var(--sd-ink) !important; }
+  .sd-hero__cta .sd-btn--ghost .sd-av { width: 28px; height: 28px; }
+  .sd-hero__cta .sd-btn--ghost .sd-av .sd-lin { width: 56px; height: 56px; left: -14px; top: -3px; }
+  #sd-occ-sec { scroll-margin-top: 70px; }
+
+  /* صفحة المنتج: الوصف الطويل مطوي عشان الطول والسلة يطلعون بدري */
+  article.article--main.sd-clamp:not(.is-open) {
+    max-height: 230px; overflow: hidden; position: relative;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+            mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .sd-more-btn {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    min-height: 44px; margin: 6px 0 14px; border: 1px solid var(--sd-line); border-radius: 0;
+    background: #fff; color: var(--sd-plum) !important; font: 500 14px var(--sd-font); cursor: pointer;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .sd-hero__cta { animation: none; opacity: 1; } }

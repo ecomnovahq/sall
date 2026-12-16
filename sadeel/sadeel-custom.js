@@ -77,13 +77,26 @@
     complements: true,
     sprite: SPRITE
   }, window.LIN_CONFIG || {});
-  (function loadLin() {
+  // لين (≈200KB) ما تنحمل مع الصفحة: بعد ما تكتمل الصفحة أو أول لمسة/تمرير، أيهم أول
+  function loadLin() {
     if (document.getElementById("sadeel-lin-js")) return;
     var s = document.createElement("script");
     s.id = "sadeel-lin-js";
     s.src = CDN + "lin.js";
-    s.defer = true;
+    s.async = true;
     (document.head || document.documentElement).appendChild(s);
+  }
+  (function scheduleLin() {
+    var evs = ["pointerdown", "touchstart", "keydown", "scroll"], done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      evs.forEach(function (ev) { window.removeEventListener(ev, go, true); });
+      loadLin();
+    }
+    evs.forEach(function (ev) { window.addEventListener(ev, go, { capture: true, passive: true }); });
+    if (document.readyState === "complete") setTimeout(go, 2000);
+    else window.addEventListener("load", function () { setTimeout(go, 2000); });
   })();
   // الثيم يعيد كتابة style حق <html>، فنحط المتغيرات في <style> خاص فينا
   var LIFT = 0;
@@ -125,8 +138,28 @@
   function askLin(text, occ) {
     var L = lin();
     if (L) { if (occ && L.start) L.start({ occ: occ }); else if (text && L.ask) L.ask(text); else L.open(); return true; }
-    return false;
+    loadLin();
+    var t0 = Date.now();
+    var iv = setInterval(function () {
+      if (lin()) { clearInterval(iv); askLin(text, occ); }
+      else if (Date.now() - t0 > 15000) clearInterval(iv);
+    }, 200);
+    return true;
   }
+  // كاش بسيط في المتصفح (الزيارة الثانية تطلع فورية)
+  function cacheGet(k, ttl) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); if (v && Date.now() - v.t < (ttl || 432e5)) return v.d; } catch (e) {} return null; }
+  function cacheSet(k, d) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
+  // مقاس صور البطاقات: مقاس واحد في كل المتجر عشان المتصفح يعيد استخدامها
+  var CW = MOBILE ? 480 : 640;
+  // صور بطاقات الثيم تجي بعرض 2160 (نص ميجا للصورة). نبدلها قبل ما تنحمل
+  function fixCardImg(im) {
+    if (!im) return;
+    var src = im.getAttribute("src") || "";
+    // نعدّل فقط الرابط الكبير حق الثيم (w_..,h_..) — الرابط المعدّل ما يطابق، فما فيه تكرار
+    if (/\/image\/upload\/w_\d+,h_\d+,c_limit/.test(src)) im.setAttribute("src", img(src, CW));
+    im.dataset.sdSrc = "1";
+  }
+  function fixCardImgs(root) { $$(".s-product-card-image img", root).forEach(fixCardImg); }
   var sallaReady = new Promise(function (res) {
     var ok = function () { return window.salla && salla.product && typeof salla.product.fetch === "function"; };
     if (ok()) return res(true);
@@ -268,12 +301,7 @@
           if (!old) card.classList.add("sd-tagged");
         }
       }
-      var im = $(".s-product-card-image img", card);
-      if (im && /res\.cloudinary\.com/.test(im.src) && !im.dataset.sdSrc) {
-        im.dataset.sdSrc = "1";
-        var small = img(im.src, 720);
-        if (small !== im.src) im.src = small;
-      }
+      fixCardImg($(".s-product-card-image img", card));
       quickAddGuard(card);
       card.dataset.sdCard = "1";
     });
@@ -376,6 +404,7 @@
         mk("01", "عبايات سودا، ودليلتك لين") +
         "<h1><span>قولي لي وين رايحة،</span><span>وعلينا العباية.</span></h1>" +
         '<p class="sd-hero__lead">قصّات سودا بأطوال من 50 لين 60. و«لين»، مستشارتك، تختار لك العبايات اللي تناسب مشوارك وميزانيتك، وتقول لك ليش اختارتها.</p>' +
+        '<div class="sd-hero__cta"><a class="sd-btn" href="#sd-shelf" data-go-shelf>تسوّقي العبايات</a><button type="button" class="sd-btn sd-btn--ghost" data-hero-lin><span class="sd-av">' + linFace("wave") + "</span>اسألي لين</button></div>" +
         '<div class="sd-lincard sd-stitch">' +
           '<div class="sd-lincard__face">' + linFace("wave") + "</div>" +
           '<div class="sd-lincard__who"><b>لين · مستشارتك</b><span>هلا والله! وين المشوار؟</span></div>' +
@@ -439,6 +468,32 @@
     $("[data-lheel]", sec).textContent = heel;
     $("[data-lbtn]", sec).textContent = len;
   }
+  // صورة وعدد لكل مشوار: نفس الصورة في الرئيسية والقائمة (المتصفح يحملها مرة وحدة)
+  var THUMBS = cacheGet("sd-thumbs"), thumbsP = null;
+  function occThumbs() {
+    if (THUMBS) return Promise.resolve(THUMBS);
+    if (thumbsP) return thumbsP;
+    thumbsP = Promise.all(OCC.map(function (o) {
+      return fetchCategory(o.id).then(function (list) {
+        var p = list[Math.min(1, list.length - 1)];
+        return [o.id, p && p.image ? { src: img(p.image.url, CW), n: list.length } : null];
+      }, function () { return [o.id, null]; });
+    })).then(function (rows) {
+      var m = {};
+      rows.forEach(function (r) { if (r[1]) m[r[0]] = r[1]; });
+      if (Object.keys(m).length) { THUMBS = m; cacheSet("sd-thumbs", m); }
+      thumbsP = null;
+      return m;
+    });
+    return thumbsP;
+  }
+  function whenNear(node, fn, margin) {
+    if (!("IntersectionObserver" in window)) { fn(); return; }
+    var io2 = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io2.disconnect(); fn(); }
+    }, { rootMargin: margin || "400px 0px" });
+    io2.observe(node);
+  }
   function buildHome() {
     var main = $("#main-content");
     if (!main || $("#sd-home", main)) return;
@@ -453,6 +508,7 @@
     var tk = ["وين رايحة؟", "دوام", "عزيمة", "زواج", "عمرة", "تخرّج", "سفر", "قصّات سودا", "أطوال من 50 لين 60", "لين تختار معك"].map(function (t) { return "<span>" + t + "</span>"; }).join("");
     ticker.innerHTML = '<div class="sd-ticker__tr">' + tk + tk + "</div>";
     var occ = el("section", "sd-sec");
+    occ.id = "sd-occ-sec";
     occ.innerHTML = occHTML();
     wrap.appendChild(hero);
     wrap.appendChild(ticker);
@@ -484,6 +540,12 @@
         if (!askLin(null, b.getAttribute("data-occ"))) location.href = b.getAttribute("data-url");
       });
     });
+    $("[data-go-shelf]", hero).addEventListener("click", function (e) {
+      e.preventDefault();
+      var t = $("#sd-occ-sec") || $("#sd-shelf");
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("[data-hero-lin]", hero).addEventListener("click", function () { askLin(); });
     $(".sd-freeq", hero).addEventListener("submit", function (e) {
       e.preventDefault();
       var q = ($("#sdq", hero).value || "").trim();
@@ -510,24 +572,37 @@
       var sp = list.filter(function (p) { return Number(p.id) === SWATCH_PID; })[0] || list[1] || hp;
       if (hp) {
         var hi = $("[data-hero-img]", hero);
-        hi.src = img(hp.image && hp.image.url, 1000);
+        var hs = img(hp.image && hp.image.url, MOBILE ? 800 : 1000);
+        if (hi.getAttribute("src") !== hs) hi.src = hs;
+        cacheSet("sd-hero", { src: hs, name: hp.name, price: priceNum(hp), url: hp.url });
         var nm = splitName(hp.name);
         $("[data-hero-name]", hero).textContent = nm[0];
         $("[data-hero-price]", hero).textContent = priceNum(hp) + " ر.س";
         $$("[data-hero-link]", hero).forEach(function (a) { if (hp.url) a.href = hp.url; });
       }
-      if (sp) $("[data-swatch-img]", hero).src = img(sp.image && sp.image.url, 400);
+      if (sp && !MOBILE) $("[data-swatch-img]", hero).src = img(sp.image && sp.image.url, 400);
     });
-    OCC.forEach(function (o) {
-      fetchCategory(o.id).then(function (list) {
-        var i = $('[data-occ-img="' + o.id + '"]', occ);
-        var p = list[Math.min(1, list.length - 1)];
-        if (i && p && p.image) i.src = img(p.image.url, 600);
-        var n = $('[data-occ-n="' + o.id + '"]', occ);
-        if (n && list.length) n.textContent = list.length >= 15 ? "+15 قصّة" : list.length + " قصّة";
+    // صورة الهيرو من الكاش فورًا (الزيارة الثانية)
+    var hc = cacheGet("sd-hero");
+    if (hc && hc.src) {
+      $("[data-hero-img]", hero).src = hc.src;
+      var hn = splitName(hc.name);
+      $("[data-hero-name]", hero).textContent = hn[0];
+      $("[data-hero-price]", hero).textContent = hc.price + " ر.س";
+      $$("[data-hero-link]", hero).forEach(function (a) { if (hc.url) a.href = hc.url; });
+    }
+    // صور المشاوير: من الكاش (12 ساعة)، وإلا نجيبها لما يقرب القسم من الشاشة
+    whenNear(occ, function () {
+      occThumbs().then(function (m) {
+        OCC.forEach(function (o) {
+          var t = m[o.id]; if (!t) return;
+          var i = $('[data-occ-img="' + o.id + '"]', occ), n = $('[data-occ-n="' + o.id + '"]', occ);
+          if (i && t.src && i.getAttribute("src") !== t.src) i.src = t.src;
+          if (n && t.n) n.textContent = t.n >= 15 ? "+15 قصّة" : t.n + " قصّة";
+        });
       });
-    });
-    initShelf(shelf);
+    }, "600px 0px");
+    whenNear(shelf, function () { initShelf(shelf); }, "700px");
     reveal(wrap);
   }
 
@@ -560,7 +635,7 @@
     var sale = p.is_on_sale && reg > price, out = !!p.is_out_of_stock;
     var u = esc(p.url || "#");
     return '<article class="sd-pc" id="sd-pc-' + p.id + '">' +
-      '<div class="sd-pc__im"><a href="' + u + '" tabindex="-1" aria-hidden="true"><img loading="lazy" alt="" src="' + esc(img(p.image && p.image.url, 640)) + '"></a>' +
+      '<div class="sd-pc__im"><a href="' + u + '" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" src="' + esc(img(p.image && p.image.url, CW)) + '"></a>' +
         '<span class="sd-tag"' + (sale ? ' data-sale="1"' : "") + "><i></i>" + (sale ? "<s>" + reg + "</s>" : "") + "<b>" + price + '</b><i class="sicon-sar"></i></span>' +
         (out ? '<span class="sd-pc__out">نفدت</span>' : "") + "</div>" +
       '<div class="sd-pc__tx"><a class="sd-pc__name" href="' + u + '"><span class="sd-n">' + esc(nm[0]) + "</span>" + (nm[1] ? '<span class="sd-f">' + esc(nm[1]) + "</span>" : "") + "</a>" +
@@ -600,6 +675,7 @@
           if (add && !add.disabled) add.addEventListener("click", function () { openQuickPick(card, pid); });
         });
         if (list.length) doc.documentElement.classList.add("sd-shelf-on");
+        else doc.documentElement.classList.add("sd-noshelf");
       });
     }
     tabs.forEach(function (b, i) {
@@ -648,6 +724,19 @@
       var n = h3.nextElementSibling;
       while (n && n.tagName !== "H3") { n.classList.add("sd-hide"); n = n.nextElementSibling; }
     });
+    // الجوال: الوصف الطويل يتطوى عشان الطول وزر السلة يطلعون بدري
+    var art = $("article.article--main", mc);
+    if (MOBILE && art && !art.dataset.sdClamp && art.scrollHeight > 420) {
+      art.dataset.sdClamp = "1";
+      art.classList.add("sd-clamp");
+      var more = el("button", "sd-more-btn", "اقرئي التفاصيل كاملة");
+      more.type = "button";
+      more.addEventListener("click", function () {
+        var open = art.classList.toggle("is-open");
+        more.textContent = open ? "اختصري التفاصيل" : "اقرئي التفاصيل كاملة";
+      });
+      art.parentNode.insertBefore(more, art.nextSibling);
+    }
     // زر لين
     var form = $("form.product-form", mc);
     if (form && !$(".sd-pask", mc)) {
@@ -911,9 +1000,20 @@
     try { if (isPage("product-single")) enhanceProduct(); } catch (e) { console.warn("[sadeel] product", e); }
     try { sizeChips(); } catch (e) { console.warn("[sadeel] sizes", e); }
     try { liftLin(); } catch (e) { console.warn("[sadeel] lift", e); }
-    try { enhanceDrawer(); enhanceBottomBar(); } catch (e) { console.warn("[sadeel] drawer", e); }
+    try { enhanceDrawer(); enhanceBottomBar(); if (body().classList.contains("menu-opened")) fillDrawerTiles(); } catch (e) { console.warn("[sadeel] drawer", e); }
     try { enhanceInfoPage(); } catch (e) { console.warn("[sadeel] page", e); }
     try { enhanceCart(); enhanceEmpty(); } catch (e) { console.warn("[sadeel] cart", e); }
+  }
+  function fillDrawerTiles() {
+    var wrap = $(".sd-dr");
+    if (!wrap || wrap.dataset.tiles) return;
+    wrap.dataset.tiles = "1";
+    occThumbs().then(function (m) {
+      OCC.forEach(function (o) {
+        var im = $('[data-tile="' + o.id + '"]', wrap);
+        if (im && m[o.id] && m[o.id].src) im.src = m[o.id].src;
+      });
+    });
   }
   function enhanceBottomBar() {
     $$(".mobile-bottom-bar__item").forEach(function (it) {
@@ -958,13 +1058,7 @@
       '<a class="sd-dr-call" href="tel:' + PHONE + '">' + I.phone + '<span>تواصلي معنا<small><bdi dir="ltr">' + PHONE_TXT + "</bdi></small></span></a>");
     list.parentNode.insertBefore(wrap, list);
     list.classList.add("sd-dr-orig");
-    OCC.forEach(function (o) {
-      fetchCategory(o.id).then(function (ls) {
-        var p = ls[Math.min(2, ls.length - 1)];
-        var im = $('[data-tile="' + o.id + '"]', wrap);
-        if (im && p && p.image) im.src = img(p.image.url, 420);
-      });
-    });
+    // صور المربعات ما تنحمل إلا لما تنفتح القائمة
     $(".sd-dr-search", wrap).addEventListener("submit", function (e) {
       e.preventDefault();
       var q = ($("input", this).value || "").trim();
@@ -1143,19 +1237,55 @@
   new MutationObserver(keepLight).observe(doc.documentElement, { attributes: true, attributeFilter: ["class"] });
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(apply, 120); }
+  function ready() {
+    var h = doc.documentElement;
+    if (h.classList.contains("sd-ready")) return;
+    h.classList.add("sd-ready");
+  }
   function boot() {
+    fixCardImgs();
     apply();
+    // شاشة التحميل: تختفي لما تجهز الصفحة (في الرئيسية: لما تطلع صورة الهيرو)، وبحد أقصى ثانيتين ونص
+    var t0 = Date.now();
+    (function tick() {
+      if (doc.documentElement.classList.contains("sd-ready")) return;
+      var ms = Date.now() - t0, ok = false, main = $("#main-content");
+      if (isPage("index")) {
+        var hi = $("[data-hero-img]");
+        ok = !!(hi && ((hi.complete && hi.naturalWidth > 0) || ms > 1500));
+      } else ok = !!(main && main.children.length && ms > 150);
+      if (ok || ms > 2500) { requestAnimationFrame(function () { requestAnimationFrame(ready); }); return; }
+      setTimeout(tick, 80);
+    })();
+    // صور البطاقات الجديدة: نبدلها فورًا (قبل التأخير حق apply)
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === "attributes") {
+          if (m.target.tagName === "IMG" && m.target.closest(".s-product-card-image")) fixCardImg(m.target);
+          continue;
+        }
+        var ad = m.addedNodes;
+        for (var j = 0; j < ad.length; j++) {
+          var n = ad[j];
+          if (n.nodeType !== 1) continue;
+          if (n.tagName === "IMG") { if (n.closest(".s-product-card-image")) fixCardImg(n); }
+          else if (n.querySelector && n.querySelector(".s-product-card-image img")) fixCardImgs(n);
+        }
+      }
+    }).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
     // تغيّر الصفحة: كلاس الـbody يتغير، والمحتوى ينبني من جديد
     new MutationObserver(schedule).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
     new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
-        if (t && t.closest && (t.closest("#lin-advisor") || t.closest(".swiper-wrapper"))) continue;
+        if (t && t.closest && (t.closest("#lin-advisor") || t.closest(".swiper-wrapper") || t.closest(".sd-modal") || t.closest(".sd-qpick") || t.closest(".sd-shelf__grid") || t.closest(".sd-ticker"))) continue;
         schedule();
         return;
       }
     }).observe(doc.body, { childList: true, subtree: true });
     window.addEventListener("popstate", schedule);
+    doc.addEventListener("click", function () { setTimeout(function () { if (body().classList.contains("menu-opened")) fillDrawerTiles(); }, 60); }, true);
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot);
   else boot();
