@@ -218,7 +218,7 @@
     }, true);
   }
   function openQuickPick(card, pid) {
-    var box = $(".s-product-card-image", card);
+    var box = $(".s-product-card-image, .sd-pc__im", card);
     if (!box) return;
     var old = $(".sd-qpick", box);
     if (old) { old.remove(); return; }
@@ -229,17 +229,23 @@
     pick.addEventListener("click", function (e) { e.stopPropagation(); });
     productOptions(pid).then(function (opts) {
       var bodyEl = $(".sd-qpick__body", pick);
-      if (opts === null) { location.href = ($(".s-product-card-content-title a", card) || {}).href || location.href; return; }
+      var link = ($(".s-product-card-content-title a, .sd-pc__name", card) || {}).href;
+      if (opts === null) { location.href = link || location.href; return; }
       var sizeOpt = (opts || []).filter(function (o) { return /الطول|المقاس|size/i.test(o.name || ""); })[0];
       var others = (opts || []).filter(function (o) { return o !== sizeOpt && o.required; });
-      if (others.length) { location.href = ($(".s-product-card-content-title a", card) || {}).href; return; }
+      if (others.length) { location.href = link; return; }
       if (!sizeOpt) { addToCart(pid, {}, pick); return; }
       var sv = savedLen();
       bodyEl.innerHTML = '<div class="sd-sizes">' + (sizeOpt.details || []).map(function (d) {
         var out = d.is_out || d.is_out_of_stock || d.out_of_stock;
         var n = latin(d.name || "").replace(/[^\d]/g, "") || esc(d.name);
-        return '<button type="button" data-oid="' + sizeOpt.id + '" data-did="' + d.id + '"' + (out ? " disabled title=\"نفد\"" : "") + (sv && String(sv.len) === n ? ' class="is-saved"' : "") + ">" + n + "</button>";
-      }).join("") + "</div>" + (sv ? '<small class="sd-qpick__note">مقاسك المحفوظ ' + sv.len + "</small>" : '<small class="sd-qpick__note">50 للأقصر، 60 للأطول. الجدول في صفحة العباية.</small>');
+        return '<button type="button" data-len="' + n + '" data-oid="' + sizeOpt.id + '" data-did="' + d.id + '"' + (out ? " disabled title=\"نفد\"" : "") + (sv && String(sv.len) === n ? ' class="is-saved"' : "") + ">" + n + "</button>";
+      }).join("") + "</div>" + '<small class="sd-qpick__note">' + (sv ? "مقاسك المحفوظ " + sv.len + " · " : "ما تعرفين رقمك؟ ") + '<button type="button" data-qcalc>احسبيه</button></small>';
+      var qbox = $(".sd-sizes", bodyEl);
+      $("[data-qcalc]", bodyEl).addEventListener("click", function (e) {
+        e.preventDefault();
+        openCalc({ verb: "أضيفيها بطول", avail: availIn(qbox), pick: function (len) { pickLen(len, false, qbox); } });
+      });
       $$("button[data-did]", bodyEl).forEach(function (b) {
         b.addEventListener("click", function (e) {
           e.preventDefault();
@@ -349,6 +355,7 @@
     if (!main || $("#sd-home", main)) return;
     var wrap = el("div", "");
     wrap.id = "sd-home";
+    wrap.setAttribute("data-sd-home", "1");
 
     var hero = el("section", "sd-hero sd-grid");
     hero.innerHTML = heroHTML();
@@ -361,6 +368,10 @@
     wrap.appendChild(hero);
     wrap.appendChild(ticker);
     wrap.appendChild(occ);
+    var shelf = el("section", "sd-sec sd-shelf");
+    shelf.id = "sd-shelf";
+    shelf.innerHTML = shelfHTML();
+    wrap.appendChild(shelf);
 
     var latest = $(".s-block--latest-products", main);
     if (latest) main.insertBefore(wrap, latest);
@@ -368,8 +379,10 @@
 
     var sizer = el("section", "sd-sec sd-sizer");
     sizer.id = "sd-sizer";
+    sizer.setAttribute("data-sd-home", "1");
     sizer.innerHTML = sizerHTML();
     var band = el("section", "sd-linband");
+    band.setAttribute("data-sd-home", "1");
     band.innerHTML = linbandHTML();
     var after = latest || wrap;
     after.parentNode.insertBefore(band, after.nextSibling);
@@ -425,7 +438,90 @@
         if (n && list.length) n.textContent = list.length >= 15 ? "+15 قصّة" : list.length + " قصّة";
       });
     });
+    initShelf(shelf);
     reveal(wrap);
+  }
+
+  /* ---------- رفّ المشاوير: بدل قائمة «أحدث المنتجات» الطويلة ---------- */
+  var SHELF = [{ k: "new", t: "وصل جديد", all: "شوفي كل العبايات", url: ORIGIN + "/search?q=" + encodeURIComponent("عباية") }].concat(OCC.map(function (o) {
+    return { k: o.k, t: o.t, id: o.id, all: "شوفي كل " + o.full, url: o.url };
+  }));
+  var SHELF_N = 8;
+  function fetchLatest() {
+    if (productCache.latest) return productCache.latest;
+    productCache.latest = sallaReady.then(function (ok) {
+      if (!ok) return [];
+      return salla.product.fetch({ source: "latest" }).then(function (r) { return (r && r.data) || []; });
+    }).catch(function () { delete productCache.latest; return []; });
+    return productCache.latest;
+  }
+  function shelfHTML() {
+    return '<div class="sd-wrap">' +
+      '<div class="sd-head"><div>' + mk("03", "تسوّقي حسب المشوار") + '<h2 class="sd-h2">اختاري مشوارك، ونطلّع لك قصّاته</h2></div></div>' +
+      '<div class="sd-tabs" role="tablist" aria-label="المشاوير">' + SHELF.map(function (t, i) {
+        return '<button type="button" role="tab" id="sdt-' + t.k + '" data-tab="' + t.k + '" aria-controls="sd-shelf-panel" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' + t.t + "</button>";
+      }).join("") + "</div>" +
+      '<div class="sd-shelf__panel" id="sd-shelf-panel" role="tabpanel" aria-labelledby="sdt-new" aria-live="polite">' +
+        '<div class="sd-shelf__grid"></div>' +
+        '<div class="sd-shelf__foot"><a class="sd-btn sd-btn--ghost" data-all href="#"></a></div>' +
+      "</div></div>";
+  }
+  function pcardHTML(p) {
+    var nm = splitName(p.name), price = priceNum(p), reg = Math.round(Number(p.regular_price) || 0);
+    var sale = p.is_on_sale && reg > price, out = !!p.is_out_of_stock;
+    var u = esc(p.url || "#");
+    return '<article class="sd-pc" id="sd-pc-' + p.id + '">' +
+      '<div class="sd-pc__im"><a href="' + u + '" tabindex="-1" aria-hidden="true"><img loading="lazy" alt="" src="' + esc(img(p.image && p.image.url, 640)) + '"></a>' +
+        '<span class="sd-tag"' + (sale ? ' data-sale="1"' : "") + "><i></i>" + (sale ? "<s>" + reg + "</s>" : "") + "<b>" + price + '</b><i class="sicon-sar"></i></span>' +
+        (out ? '<span class="sd-pc__out">نفدت</span>' : "") + "</div>" +
+      '<div class="sd-pc__tx"><a class="sd-pc__name" href="' + u + '"><span class="sd-n">' + esc(nm[0]) + "</span>" + (nm[1] ? '<span class="sd-f">' + esc(nm[1]) + "</span>" : "") + "</a>" +
+        (p.subtitle ? '<p class="sd-pc__sub">' + esc(p.subtitle) + "</p>" : "") +
+        '<button type="button" class="sd-pc__add"' + (out ? " disabled" : "") + ">" + (out ? "نفدت الكمية" : "أضيفيها للسلة") + "</button></div>" +
+    "</article>";
+  }
+  function initShelf(sec) {
+    var tabs = $$("[role=tab]", sec), grid = $(".sd-shelf__grid", sec), all = $("[data-all]", sec), panel = $("#sd-shelf-panel", sec);
+    var cur = null;
+    function show(k, focus) {
+      var t = SHELF.filter(function (x) { return x.k === k; })[0] || SHELF[0];
+      cur = t.k;
+      tabs.forEach(function (b) {
+        var on = b.getAttribute("data-tab") === t.k;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+        if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+      panel.setAttribute("aria-labelledby", "sdt-" + t.k);
+      all.textContent = t.all;
+      all.href = t.url;
+      grid.classList.add("is-loading");
+      (t.k === "new" ? fetchLatest() : fetchCategory(t.id)).then(function (list) {
+        if (cur !== t.k) return;
+        list = (list || []).slice(0, SHELF_N);
+        grid.innerHTML = list.length ? list.map(pcardHTML).join("") : '<p class="sd-shelf__empty">لحظة، نجهّز القصّات…</p>';
+        grid.scrollLeft = 0;
+        grid.classList.remove("is-loading");
+        $$(".sd-pc", grid).forEach(function (card) {
+          var add = $(".sd-pc__add", card);
+          var pid = card.id.replace("sd-pc-", "");
+          if (add && !add.disabled) add.addEventListener("click", function () { openQuickPick(card, pid); });
+        });
+        if (list.length) doc.documentElement.classList.add("sd-shelf-on");
+      });
+    }
+    tabs.forEach(function (b, i) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-tab")); });
+      b.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; // RTL
+        if (e.key === "Home") d = -i; if (e.key === "End") d = tabs.length - 1 - i;
+        if (!d) return;
+        e.preventDefault();
+        var n = tabs[(i + d + tabs.length) % tabs.length];
+        show(n.getAttribute("data-tab"), true);
+      });
+    });
+    show("new");
   }
 
   /* ---------- صفحة التصنيف ---------- */
@@ -481,6 +577,141 @@
       form.parentNode.insertBefore(btn, form.nextSibling);
     }
   }
+  /* ---------- نافذة منبثقة (جدول المقاسات + حاسبة المقاس) ---------- */
+  var IC_RULER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="1"/><path d="M6.5 7v4M10.5 7v3M14.5 7v4M18.5 7v3"/></svg>';
+  var IC_CALC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5v13M8 11h8M7 20.5h10"/><path d="M19.5 4v16M18 5.5h3M18 18.5h3"/></svg>';
+  function savedLine(sv) { return sv ? 'مقاسك المحفوظ: <b class="sd-m">' + sv.len + "</b>" + (sv.h ? ' <span class="sd-soft">(طولك ' + sv.h + " سم)</span>" : "") : "ما تعرفين رقمك؟"; }
+  function availIn(box) {
+    return function (len) {
+      var b = $$("button", box).filter(function (x) { return x.dataset.len === String(len); })[0];
+      return b ? !b.disabled : null;
+    };
+  }
+  var openModalEl = null;
+  function modal(title, cls) {
+    if (openModalEl) openModalEl.close();
+    var back = doc.activeElement;
+    var m = el("div", "sd-modal " + (cls || ""));
+    m.innerHTML = '<div class="sd-modal__bg" data-x></div>' +
+      '<div class="sd-modal__p" role="dialog" aria-modal="true" aria-labelledby="sd-mt" tabindex="-1">' +
+        '<div class="sd-modal__h"><h3 id="sd-mt">' + title + '</h3><button type="button" class="sd-modal__x" data-x aria-label="إغلاق">×</button></div>' +
+        '<div class="sd-modal__b"></div>' +
+      "</div>";
+    var panel = $(".sd-modal__p", m);
+    function close() {
+      if (!m.parentNode) return;
+      m.classList.add("is-out");
+      doc.documentElement.classList.remove("sd-lock");
+      doc.removeEventListener("keydown", onKey, true);
+      setTimeout(function () { m.remove(); }, 220);
+      openModalEl = null;
+      if (back && back.focus && doc.contains(back)) try { back.focus({ preventScroll: true }); } catch (e) {}
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      var f = $$('button:not([disabled]), input, a[href], [tabindex="0"]', panel).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && doc.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && doc.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+    m.addEventListener("click", function (e) { if (e.target.closest("[data-x]")) close(); });
+    m.addEventListener("click", function (e) { e.stopPropagation(); });
+    doc.addEventListener("keydown", onKey, true);
+    doc.body.appendChild(m);
+    doc.documentElement.classList.add("sd-lock");
+    setTimeout(function () { panel.focus({ preventScroll: true }); }, 30);
+    openModalEl = { el: m, body: $(".sd-modal__b", m), close: close };
+    return openModalEl;
+  }
+  var MEASURE_SVG = '<svg class="sd-measure" viewBox="0 0 150 250" aria-hidden="true">' +
+    '<circle cx="62" cy="26" r="15" fill="#1C1A1D"/>' +
+    '<path d="M44 48 Q62 40 80 48 L98 232 Q62 240 26 232 Z" fill="#1C1A1D"/>' +
+    '<path d="M44 48 L30 118 M80 48 L94 118" stroke="#1C1A1D" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M62 48 L62 232" stroke="#D9B26A" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>' +
+    '<path d="M84 46 H128 M100 236 H128" stroke="#6B2340" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+    '<rect x="122" y="40" width="14" height="202" fill="#F1E3CF" stroke="#6B2340" stroke-width="1.2"/>' +
+    '<path d="M122 60h6M122 80h4M122 100h6M122 120h4M122 140h6M122 160h4M122 180h6M122 200h4M122 220h6" stroke="#6B2340" stroke-width="1.2"/>' +
+    '<path d="M129 50 L129 232" stroke="#8C1D2C" stroke-width="2"/><path d="M125 56 L129 46 L133 56 M125 226 L129 236 L133 226" fill="none" stroke="#8C1D2C" stroke-width="2"/>' +
+    "</svg>";
+  function openChart(ctx) {
+    var M = modal("جدول المقاسات", "sd-modal--chart");
+    var sv = savedLen();
+    M.body.innerHTML =
+      '<div class="sd-chart__how">' + MEASURE_SVG + '<div><b>كيف تعرفين رقمك؟</b><p>رقم العباية على طولك. وأنتِ واقفة، قيسي من أعلى الكتف لين الكعب، أو خذي طولك الكامل وقارنيه بالجدول.</p></div></div>' +
+      '<table class="sd-chart"><thead><tr><th scope="col">رقم العباية</th><th scope="col">طولك</th>' + (ctx ? '<th scope="col"><span class="sd-sr">اختيار</span></th>' : "") + "</tr></thead><tbody>" +
+      LENGTHS.map(function (L, i) {
+        var range = i === 0 ? "لين " + L[2] + " سم" : i === LENGTHS.length - 1 ? L[1] + " سم وفوق" : L[1] + " – " + L[2] + " سم";
+        var av = ctx ? ctx.avail(L[0]) : null;
+        var mine = sv && Number(sv.len) === L[0];
+        return '<tr class="' + (mine ? "is-mine" : "") + (av === false ? " is-out" : "") + '"><td><b>' + L[0] + "</b>" + (mine ? '<em>مقاسك</em>' : "") + "</td><td>" + range + "</td>" +
+          (ctx ? "<td>" + (av === false ? '<span class="sd-chart__na">نافد</span>' : av === null ? "" : '<button type="button" data-len="' + L[0] + '">اختاري</button>') + "</td>" : "") + "</tr>";
+      }).join("") + "</tbody></table>" +
+      '<ul class="sd-chart__tips"><li>تلبسين كعب عالي غالبًا؟ خذي الرقم اللي بعده.</li><li>بين رقمين؟ الأطول أضمن، والتقصير سهل.</li>' + (ctx ? "<li>الأطوال المشطوبة نافدة في هذي العباية حاليًا.</li>" : "") + "</ul>" +
+      '<div class="sd-modal__act"><button type="button" class="sd-btn" data-go-calc>' + IC_CALC + "احسبيه لي من طولي</button></div>";
+    $$("button[data-len]", M.body).forEach(function (b) {
+      b.addEventListener("click", function () { ctx.pick(Number(b.dataset.len)); M.close(); });
+    });
+    $("[data-go-calc]", M.body).addEventListener("click", function () { openCalc(ctx); });
+  }
+  function openCalc(ctx) {
+    var M = modal("احسبي مقاسك", "sd-modal--calc");
+    var sv = savedLen();
+    var h0 = sv && sv.h ? sv.h : 160, heel0 = sv && sv.heel ? 1 : 0;
+    M.body.innerHTML =
+      '<p class="sd-calc2__q">كم طولك؟</p>' +
+      '<div class="sd-calc2__h"><button type="button" data-step="-1" aria-label="أقصر بسنتيمتر">−</button>' +
+        '<label><input type="number" inputmode="numeric" min="135" max="195" value="' + h0 + '" aria-label="طولك بالسنتيمتر"><span>سم</span></label>' +
+        '<button type="button" data-step="1" aria-label="أطول بسنتيمتر">+</button></div>' +
+      '<input class="sd-calc2__r" type="range" min="135" max="195" step="1" value="' + h0 + '" aria-label="طولك بالسنتيمتر">' +
+      '<div class="sd-calc2__ends" aria-hidden="true"><span>135</span><span>165</span><span>195</span></div>' +
+      '<div class="sd-calc2__heel" role="radiogroup" aria-label="وش تلبسين غالبًا مع العباية؟"><span>غالبًا ألبس</span>' +
+        '<button type="button" role="radio" data-heel="0">فلات أو عادي</button><button type="button" role="radio" data-heel="1">كعب عالي</button></div>' +
+      '<div class="sd-calc2__res"><div class="sd-calc2__face"></div><div><span>عبايتك</span><b data-res></b><small data-why></small></div></div>' +
+      '<p class="sd-calc2__msg" data-msg hidden></p>' +
+      '<div class="sd-modal__act"><button type="button" class="sd-btn" data-use></button><button type="button" class="sd-linkbtn" data-chart>' + IC_RULER + "شوفي الجدول</button></div>";
+    var B = M.body, num = $("input[type=number]", B), rng = $(".sd-calc2__r", B), heel = heel0, len = 0, h = h0;
+    function clamp(v) { v = Math.round(Number(latin(v)) || 0); return Math.min(195, Math.max(135, v)); }
+    function calc() {
+      len = lenFor(h);
+      if (heel) len = Math.min(60, len + 2);
+      $$("[data-heel]", B).forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.heel) === String(heel) ? "true" : "false"); });
+      $("[data-res]", B).textContent = len;
+      $("[data-why]", B).textContent = "على طولك " + h + " سم" + (heel ? " مع الكعب" : "");
+      rng.style.setProperty("--p", ((h - 135) / 60 * 100) + "%");
+      var av = ctx ? ctx.avail(len) : null, msg = $("[data-msg]", B), use = $("[data-use]", B);
+      var face = $(".sd-calc2__face", B);
+      if (av === false) {
+        face.innerHTML = linFace("sorry");
+        msg.hidden = false;
+        msg.textContent = "طول " + len + " نافد في هذي العباية حاليًا. لين تقدر تقترح لك قصّة قريبة متوفرة بطولك.";
+        use.textContent = "اسألي لين عن بديل";
+        use.dataset.mode = "lin";
+      } else {
+        face.innerHTML = linFace(h >= 170 ? "wow" : "ok");
+        msg.hidden = true;
+        use.textContent = ctx ? ctx.verb + " " + len : "احفظي مقاسي " + len;
+        use.dataset.mode = "use";
+      }
+    }
+    function setH(v, from) { h = clamp(v); if (from !== "num") num.value = h; if (from !== "rng") rng.value = h; calc(); }
+    rng.addEventListener("input", function () { setH(rng.value, "rng"); });
+    num.addEventListener("input", function () { var v = Number(latin(num.value)); if (v >= 135 && v <= 195) setH(v, "num"); });
+    num.addEventListener("change", function () { setH(num.value); });
+    $$("[data-step]", B).forEach(function (b) { b.addEventListener("click", function () { setH(h + Number(b.dataset.step)); }); });
+    $$("[data-heel]", B).forEach(function (b) { b.addEventListener("click", function () { heel = Number(b.dataset.heel); calc(); }); });
+    $("[data-chart]", B).addEventListener("click", function () { openChart(ctx); });
+    $("[data-use]", B).addEventListener("click", function () {
+      if (this.dataset.mode === "lin") { M.close(); askLin("أبي عباية طولها " + len + " متوفرة"); return; }
+      try { localStorage.setItem(LEN_KEY, JSON.stringify({ h: h, len: len, heel: heel, t: Date.now() })); } catch (e) {}
+      if (ctx) ctx.pick(len);
+      var u = this;
+      u.textContent = "حفظناه ✓";
+      setTimeout(function () { M.close(); }, ctx ? 350 : 900);
+    });
+    setH(h0);
+  }
+
   function sizeChips() {
     $$(".s-product-options-wrapper").forEach(function (wrap) { $$(".s-product-options-option", wrap).forEach(function (opt) { chipsFor(wrap, opt); }); });
   }
@@ -509,23 +740,17 @@
       content.parentNode.insertBefore(box, content.nextSibling);
       var note = el("div", "sd-sizes-note");
       var sv = savedLen();
-      note.innerHTML = '<span data-saved>' + (sv ? 'مقاسك المحفوظ: <b class="sd-m">' + sv.len + "</b>" : "ما تعرفين رقمك؟") + "</span>" +
-        '<button type="button" data-calc>احسبيه من طولك</button>' +
-        '<span class="sd-calc" hidden><label for="sdhh" class="sd-sr">طولك بالسنتيمتر</label><input id="sdhh" class="sd-in" type="number" inputmode="numeric" min="130" max="200" placeholder="طولك بالسم" style="height:38px;width:120px;font-size:14px"><button type="button" data-go>احسبي</button></span>';
+      note.innerHTML = '<span data-saved>' + savedLine(sv) + "</span>" +
+        '<span class="sd-szbtns"><button type="button" class="sd-szb" data-chart>' + IC_RULER + "جدول المقاسات</button>" +
+        '<button type="button" class="sd-szb sd-szb--fill" data-calc>' + IC_CALC + "احسبي مقاسك</button></span>";
       box.parentNode.insertBefore(note, box.nextSibling);
-      var calc = $(".sd-calc", note), hin = $("input", calc);
-      $("[data-calc]", note).addEventListener("click", function () { calc.hidden = false; this.hidden = true; if (sv && sv.h) hin.value = sv.h; hin.focus(); });
-      function doCalc() {
-        var h = Number(String(hin.value || "").replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }));
-        if (!h || h < 120 || h > 210) { hin.focus(); return; }
-        var len = lenFor(h);
-        saveLen(h, len);
-        $("[data-saved]", note).innerHTML = 'على طولك ' + h + ' سم، رقمك <b class="sd-m">' + len + "</b>";
-        calc.hidden = true;
-        pickLen(len, false);
-      }
-      $("[data-go]", note).addEventListener("click", doCalc);
-      hin.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doCalc(); } });
+      var ctx = {
+        verb: "اختاري طول",
+        avail: availIn(box),
+        pick: function (len) { pickLen(len, false, box); $("[data-saved]", note).innerHTML = savedLine(savedLen()); }
+      };
+      $("[data-chart]", note).addEventListener("click", function () { openChart(ctx); });
+      $("[data-calc]", note).addEventListener("click", function () { openCalc(ctx); });
       wrap.classList.add("sd-has-chips");
       sel.addEventListener("change", function () { box.classList.remove("sd-need"); syncChips(opt, sel); });
       // بدل فقاعة المتصفح (تطلع بالإنجليزي أحيانًا وفوق قائمة مخفية): ننبه على الأزرار نفسها
@@ -573,6 +798,11 @@
   /* ---------- التشغيل ---------- */
   function apply() {
     if (!body()) return;
+    // الثيم يغيّر الصفحة بدون تحميل، فنشيل أقسام الرئيسية لو طلعنا منها
+    if (!isPage("index")) {
+      $$("[data-sd-home]").forEach(function (n) { n.remove(); });
+      doc.documentElement.classList.remove("sd-shelf-on");
+    } else if ($("#sd-shelf .sd-pc")) doc.documentElement.classList.add("sd-shelf-on");
     try { enhanceHeader(); } catch (e) { console.warn("[sadeel] header", e); }
     try { enhanceFooter(); } catch (e) { console.warn("[sadeel] footer", e); }
     try { enhanceCards(); } catch (e) { console.warn("[sadeel] cards", e); }
