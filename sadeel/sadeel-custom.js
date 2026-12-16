@@ -1023,8 +1023,11 @@
   }
 
   /* ---------- التشغيل ---------- */
+  var actedPath = null;
   function apply() {
     if (!body()) return;
+    // صفحة جديدة: نرجع نخفي رسائل الفحص الأولي لين تضغط العميلة من جديد
+    if (actedPath && actedPath !== location.pathname) { doc.documentElement.classList.remove("sd-acted"); actedPath = null; }
     // الثيم يغيّر الصفحة بدون تحميل، فنشيل أقسام الرئيسية لو طلعنا منها
     if (!isPage("index")) {
       $$("[data-sd-home]").forEach(function (n) { n.remove(); });
@@ -1309,6 +1312,15 @@
     }).observe(doc.body, { childList: true, subtree: true });
     window.addEventListener("popstate", schedule);
     doc.addEventListener("click", function () { setTimeout(function () { if (body().classList.contains("menu-opened")) fillDrawerTiles(); }, 60); }, true);
+    // أول ضغطة من العميلة على زر/خيار في الصفحة: من هنا الرسائل تظهر عادي (شوف CSS: sd-acted)
+    function acted(e) {
+      var t = e.target && e.target.closest && e.target.closest("button, select, input, label, [role=button], [role=radio], salla-add-product-button, salla-quick-buy, salla-button");
+      if (!t || (t.closest("a[href]") && t.tagName !== "BUTTON")) return;
+      doc.documentElement.classList.add("sd-acted");
+      actedPath = location.pathname;
+    }
+    doc.addEventListener("click", acted, true);
+    doc.addEventListener("change", acted, true);
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot);
   else boot();
