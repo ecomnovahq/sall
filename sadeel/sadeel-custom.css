@@ -1130,3 +1130,21 @@ body.cart .cart-submit-wrap .s-button-element { min-height: 52px !important; bor
 
 /* إخفاء وثيقة العمل الحر من الفوتر (طلب صاحبة المتجر) */
 footer.store-footer .store-footer__trust, footer.store-footer salla-trust-badges { display: none !important; }
+
+/* هيرو الجوال: ترتيب نظيف بدون تداخل ولا خروج عن الإطار */
+@media (max-width: 767px) {
+  .sd-hero.sd-grid { background-image: none; }
+  .sd-hero { padding-bottom: 30px; }
+  .sd-hero__txt { margin: 0 !important; padding: 22px 18px 0 !important; background: transparent !important; gap: 12px; }
+  .sd-hero__lead { font-size: 15px; line-height: 1.9; }
+  .sd-lincard { margin-top: 10px !important; padding: 18px 16px 16px !important; background: #fff !important; border: 1px solid var(--sd-line); box-shadow: 0 14px 30px -24px rgba(28, 26, 29, .45) !important; outline: none !important; }
+  .sd-lincard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--sd-plum); }
+  .sd-lincard__who b { font-size: 12px; }
+  .sd-lincard__who span { font-size: 19px; }
+  .sd-chips { flex-wrap: wrap !important; overflow: visible !important; margin: 12px 0 14px !important; padding: 0 !important; gap: 8px; }
+  .sd-chips .sd-chip { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .sd-orl { margin-bottom: 10px; font-size: 12px; }
+  .sd-freeq { gap: 8px; }
+  .sd-freeq .sd-in { height: 46px; font-size: 14px; padding: 0 12px; }
+  .sd-freeq .sd-btn { min-height: 46px; padding: 0 18px; flex: none; }
+}

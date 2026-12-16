@@ -381,7 +381,7 @@
           '<div class="sd-lincard__who"><b>لين · مستشارتك</b><span>هلا والله! وين المشوار؟</span></div>' +
           '<div class="sd-chips">' + chips + "</div>" +
           '<div class="sd-orl">أو اكتبي بكلامك</div>' +
-          '<form class="sd-freeq"><label for="sdq" class="sd-sr">اكتبي طلبك للين</label><input id="sdq" class="sd-in" autocomplete="off" placeholder="مثلاً: حفلة تخرّج، أبغى شي فخم مو لامع، طولي 160"><button class="sd-btn" style="white-space:nowrap">دوّري لي</button></form>' +
+          '<form class="sd-freeq"><label for="sdq" class="sd-sr">اكتبي طلبك للين</label><input id="sdq" class="sd-in" autocomplete="off" placeholder="' + (MOBILE ? "مثلاً: عزيمة، طولي 160" : "مثلاً: حفلة تخرّج، أبغى شي فخم مو لامع، طولي 160") + '"><button class="sd-btn" style="white-space:nowrap">دوّري لي</button></form>' +
         "</div>" +
       "</div>" +
       '<div class="sd-piece"><div class="sd-piece__in">' +
