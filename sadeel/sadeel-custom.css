@@ -898,6 +898,9 @@ body.menu-opened #lin-advisor, html.sd-lock #lin-advisor { display: none !import
   .sd-linband li { font-size: 12px; padding: 5px 10px; }
   .sd-linband .sd-btn { width: 100%; align-self: stretch; }
 
+
+  /* الأشرطة الأفقية: أول بطاقة تبدأ بمسافة من الحافة (كانت تنقص من اليمين) */
+  .sd-occs, .sd-shelf__grid, .sd-chips, .sd-tabs { scroll-padding-inline: 16px; }
   /* البطاقات العامة */
   .sd-n { font-size: 16px; }
 }
