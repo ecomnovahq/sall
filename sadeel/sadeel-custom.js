@@ -160,6 +160,23 @@
     im.dataset.sdSrc = "1";
   }
   function fixCardImgs(root) { $$(".s-product-card-image img", root).forEach(fixCardImg); }
+  // صور البطاقات: نبدل الرابط الكبير قبل ما يبدأ تحميله (يشتغل من أول سطر، قبل ما يكتمل بناء الصفحة)
+  new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var m = muts[i];
+      if (m.type === "attributes") {
+        if (m.target.tagName === "IMG" && m.target.closest(".s-product-card-image")) fixCardImg(m.target);
+        continue;
+      }
+      var ad = m.addedNodes;
+      for (var j = 0; j < ad.length; j++) {
+        var n = ad[j];
+        if (n.nodeType !== 1) continue;
+        if (n.tagName === "IMG") { if (n.closest(".s-product-card-image")) fixCardImg(n); }
+        else if (n.querySelector && n.querySelector(".s-product-card-image img")) fixCardImgs(n);
+      }
+    }
+  }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
   var sallaReady = new Promise(function (res) {
     var ok = function () { return window.salla && salla.product && typeof salla.product.fetch === "function"; };
     if (ok()) return res(true);
@@ -1257,23 +1274,7 @@
       if (ok || ms > 2500) { requestAnimationFrame(function () { requestAnimationFrame(ready); }); return; }
       setTimeout(tick, 80);
     })();
-    // صور البطاقات الجديدة: نبدلها فورًا (قبل التأخير حق apply)
-    new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) {
-        var m = muts[i];
-        if (m.type === "attributes") {
-          if (m.target.tagName === "IMG" && m.target.closest(".s-product-card-image")) fixCardImg(m.target);
-          continue;
-        }
-        var ad = m.addedNodes;
-        for (var j = 0; j < ad.length; j++) {
-          var n = ad[j];
-          if (n.nodeType !== 1) continue;
-          if (n.tagName === "IMG") { if (n.closest(".s-product-card-image")) fixCardImg(n); }
-          else if (n.querySelector && n.querySelector(".s-product-card-image img")) fixCardImgs(n);
-        }
-      }
-    }).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+
     // تغيّر الصفحة: كلاس الـbody يتغير، والمحتوى ينبني من جديد
     new MutationObserver(schedule).observe(doc.body, { attributes: true, attributeFilter: ["class"] });
     new MutationObserver(function (muts) {
