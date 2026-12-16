@@ -954,7 +954,7 @@
       '<nav class="sd-dr-help" aria-label="مساعدة"><b>مساعدة</b>' + PAGES.map(function (p) {
         return '<a href="' + esc(p.url) + '">' + esc(p.sh) + I.arrow + "</a>";
       }).join("") + "</nav>" +
-      '<a class="sd-dr-call" href="tel:' + PHONE + '">' + I.phone + '<span>تواصلي معنا<small dir="ltr">' + PHONE_TXT + "</small></span></a>");
+      '<a class="sd-dr-call" href="tel:' + PHONE + '">' + I.phone + '<span>تواصلي معنا<small><bdi dir="ltr">' + PHONE_TXT + "</bdi></small></span></a>");
     list.parentNode.insertBefore(wrap, list);
     list.classList.add("sd-dr-orig");
     OCC.forEach(function (o) {
@@ -1048,7 +1048,7 @@
     }
     // خاتمة لكل صفحة
     if (!$(".sd-pg__cta", main)) {
-      var cta = el("div", "sd-pg__cta", '<span class="sd-av">' + linFace("present") + '</span><div><b>عندك سؤال ثاني؟</b><small>لين تجاوبك على طول، أو كلمينا على <span dir="ltr">' + PHONE_TXT + "</span></small></div>" +
+      var cta = el("div", "sd-pg__cta", '<span class="sd-av">' + linFace("present") + '</span><div><b>عندك سؤال ثاني؟</b><small>لين تجاوبك على طول، أو كلمينا على <bdi dir="ltr">' + PHONE_TXT + "</bdi></small></div>" +
         '<div class="sd-pg__cta-b"><button type="button" class="sd-btn" data-lin>اسألي لين</button><a class="sd-btn sd-btn--ghost" href="tel:' + PHONE + '">اتصلي بنا</a></div>');
       main.appendChild(cta);
       $("[data-lin]", cta).addEventListener("click", function () { askLin(); });
