@@ -1595,7 +1595,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const reduce = () => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } };
 const lsGet = (k, st) => { try { return JSON.parse((st || localStorage).getItem(k) || 'null'); } catch (e) { return null; } };
 const lsSet = (k, v, st) => { try { (st || localStorage).setItem(k, JSON.stringify(v)); } catch (e) {} };
-const money = v => { try { const m = window.salla && salla.money ? salla.money(v) : null; if (m) return String(m); } catch (e) {} return Math.round(v) + ' ر.س'; };
+const money = v => { try { const m = window.salla && salla.money ? salla.money(v) : null; if (m) { const t = String(m).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); if (t) return /ر\.?\s?س|SAR|﷼/.test(t) ? t : t + ' ر.س'; } } catch (e) {} return Math.round(v) + ' ر.س'; };
 function track(name, data) {
   const d = Object.assign({ lin_event: name }, data || {});
   try { window.dispatchEvent(new CustomEvent('lin:event', { detail: d })); } catch (e) {}
