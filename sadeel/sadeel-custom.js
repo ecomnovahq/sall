@@ -10,7 +10,7 @@
   window.__sadeelInit = true;
 
   /* ---------- الإعدادات ---------- */
-  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@5d7b3a1093dde677848fb80fbe4509848664e379/sadeel/";
+  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@688bf8410eaca39b8d95355ebce6c4803f553517/sadeel/";
   var SPRITE = CDN + "lin-sprite.webp";
   var ORIGIN = location.origin;
   var STORE_ID = 783859196;
