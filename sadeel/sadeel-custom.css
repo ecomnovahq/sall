@@ -1080,3 +1080,5 @@ body.page-single .breadcrumbs { max-width: 1120px; margin-inline: auto; }
 .sd-dr-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sd-dr-search input { width: 100%; }
 .sd-pg__cta bdi, .sd-dr-call bdi { unicode-bidi: isolate; direction: ltr; }
+.sd-drawer .site-nav-drawer__track { width: 100% !important; max-width: 100% !important; }
+.sd-dr-tile img { max-width: none; }
