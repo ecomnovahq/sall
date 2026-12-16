@@ -979,12 +979,11 @@
         else sel.value = "";
       }
       // «اختاري الطول أول» في الشريط الثابت: الضغط عليها يودّيها لأزرار الطول
-      var frm = sel.closest("form"), oos = frm && $(".sticky-product-bar .out-of-stock", frm);
+      var frm = sel.closest("form"), oos = frm && $(".sticky-product-bar", frm);
       if (oos && !oos.dataset.sd) {
         oos.dataset.sd = "1";
-        oos.setAttribute("role", "button");
-        oos.addEventListener("click", function () {
-          if (!frm.classList.contains("sd-nolen")) return;
+        oos.addEventListener("click", function (e) {
+          if (!frm.classList.contains("sd-nolen") || (e.target.closest && e.target.closest("button, a, input"))) return;
           box.scrollIntoView({ behavior: "smooth", block: "center" });
           box.classList.remove("sd-need"); void box.offsetWidth; box.classList.add("sd-need");
           box.setAttribute("data-msg", "اختاري طولك من هنا");

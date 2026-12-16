@@ -1244,7 +1244,8 @@ html.sd-ready::before, html.sd-ready::after { opacity: 0; visibility: hidden; an
 .s-product-card-image img:not([data-sd-src]) { display: none; animation: sd-img-fallback 0s linear 6s forwards; }
 @keyframes sd-img-fallback { to { display: block; } }
 
-form.sd-nolen .sticky-product-bar .out-of-stock { cursor: pointer; }
+form.sd-nolen .sticky-product-bar { cursor: pointer; }
+@media (max-width: 767px) { form.sd-nolen .sticky-product-bar > .sticky-product-bar__quantity { flex: 1 1 auto; align-items: center; } }
 
 /* رسالة «الكمية غير متوفرة» اللي تطلع أول ما تنفتح صفحة المنتج:
    سلة تفحص الطول الافتراضي (50، نافد) قبل ما العميلة تختار شي. نخفي رسائل صفحة المنتج
