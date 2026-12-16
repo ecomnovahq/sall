@@ -109,6 +109,7 @@
     if (v && typeof v === "object") v = v.amount;
     return Math.round(Number(v) || 0);
   }
+  function latin(s) { return String(s).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/٫/g, ".").replace(/٬/g, ""); }
   function splitName(n) {
     var s = String(n || "").trim(), i = s.indexOf(" · ");
     return i > 0 ? [s.slice(0, i).trim(), s.slice(i + 3).trim()] : [s, ""];
@@ -169,7 +170,7 @@
       if (parts[1]) a.innerHTML = '<span class="sd-n">' + esc(parts[0]) + '</span><span class="sd-f">' + esc(parts[1]) + "</span>";
       var imgBox = $(".s-product-card-image", card), price = $(".s-product-card-price", card);
       if (imgBox && price && !$(".sd-tag", imgBox)) {
-        var num = (price.textContent || "").replace(/[^\d.,٠-٩]/g, "");
+        var num = latin(price.textContent || "").replace(/[^\d.]/g, "").replace(/\.0+$/, "");
         var old = $(".before-price, .line-through, s", price);
         if (num) {
           var tag = el("span", "sd-tag", '<i></i><b>' + esc(num) + '</b><i class="sicon-sar"></i>');
