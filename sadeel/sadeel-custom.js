@@ -1314,6 +1314,7 @@
     doc.addEventListener("click", function () { setTimeout(function () { if (body().classList.contains("menu-opened")) fillDrawerTiles(); }, 60); }, true);
     // أول ضغطة من العميلة على زر/خيار في الصفحة: من هنا الرسائل تظهر عادي (شوف CSS: sd-acted)
     function acted(e) {
+      if (!e.isTrusted) return; // بس ضغطات العميلة نفسها، مو أحداث سلة البرمجية
       var t = e.target && e.target.closest && e.target.closest("button, select, input, label, [role=button], [role=radio], salla-add-product-button, salla-quick-buy, salla-button");
       if (!t || (t.closest("a[href]") && t.tagName !== "BUTTON")) return;
       doc.documentElement.classList.add("sd-acted");
