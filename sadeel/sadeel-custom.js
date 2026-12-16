@@ -236,7 +236,7 @@
       if (!sizeOpt) { addToCart(pid, {}, pick); return; }
       var sv = savedLen();
       bodyEl.innerHTML = '<div class="sd-sizes">' + (sizeOpt.details || []).map(function (d) {
-        var out = d.is_out_of_stock || d.out_of_stock;
+        var out = d.is_out || d.is_out_of_stock || d.out_of_stock;
         var n = latin(d.name || "").replace(/[^\d]/g, "") || esc(d.name);
         return '<button type="button" data-oid="' + sizeOpt.id + '" data-did="' + d.id + '"' + (out ? " disabled title=\"نفد\"" : "") + (sv && String(sv.len) === n ? ' class="is-saved"' : "") + ">" + n + "</button>";
       }).join("") + "</div>" + (sv ? '<small class="sd-qpick__note">مقاسك المحفوظ ' + sv.len + "</small>" : '<small class="sd-qpick__note">50 للأقصر، 60 للأطول. الجدول في صفحة العباية.</small>');
