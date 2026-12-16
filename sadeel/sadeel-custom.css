@@ -1082,3 +1082,9 @@ body.page-single .breadcrumbs { max-width: 1120px; margin-inline: auto; }
 .sd-pg__cta bdi, .sd-dr-call bdi { unicode-bidi: isolate; direction: ltr; }
 .sd-drawer .site-nav-drawer__track { width: 100% !important; max-width: 100% !important; }
 .sd-dr-tile img { max-width: none; }
+@media (max-width: 1000px) {
+  .sd-footer .store-footer__inner > .container > .store-footer__brand,
+  .sd-footer .store-footer__inner > .container > .store-footer__contact-list { grid-column: 1 / -1 !important; }
+}
+.sd-flin span:last-child { white-space: nowrap; }
+.sd-dr { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
