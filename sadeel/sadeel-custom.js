@@ -22,7 +22,7 @@
   var MOBILE = window.matchMedia && matchMedia("(max-width: 767px)").matches;
 
   /* ---------- الإعدادات ---------- */
-  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@8b081fc7782dbf093f60f7f618ee2b4ced3ed210/sadeel/";
+  var CDN = "https://cdn.jsdelivr.net/gh/ecomnovahq/sall@b8b49f3e3349935bd5541e1492f99f1717a6eb19/sadeel/";
   var SPRITE = CDN + "lin-sprite.webp";
   var ORIGIN = location.origin;
   var STORE_ID = 783859196;
