@@ -1296,7 +1296,7 @@ body.menu-opened .sd-linfab, html.sd-lock .sd-linfab { display: none !important;
 .sd-perk__i svg { width: 24px; height: 24px; }
 .sd-perk b { font-size: 16px; font-weight: 600; line-height: 1.6; }
 .sd-perk small { font-size: 13.5px; line-height: 1.8; color: var(--sd-mute); }
-body.index .sd-ftrust { display: none !important; }
+body.index .sd-ftrust, body.product-single .sd-ftrust { display: none !important; }
 @media (max-width: 1000px) { .sd-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
   .sd-perks { gap: 10px; }
