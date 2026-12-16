@@ -1231,7 +1231,7 @@ html.sd-ready::before, html.sd-ready::after { opacity: 0; visibility: hidden; an
   .sticky-product-bar .s-add-product-button-main { flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; }
   .sticky-product-bar .s-add-product-button-main salla-button,
   .sticky-product-bar .s-add-product-button-main .s-button-element { width: 100% !important; }
-  .sticky-product-bar .s-add-product-button-main .s-button-element { min-height: 48px; }
+  .sticky-product-bar .s-add-product-button-main .s-button-element { min-height: 48px; padding: 0 10px !important; overflow: visible; }
   .sticky-product-bar .s-button-text:has(> svg) { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
   .sticky-product-bar .s-button-text:has(> svg)::after { content: "أضيفي للسلة"; font: 500 15px/1 var(--sd-font); }
   .sticky-product-bar salla-quick-buy { flex: 0 0 84px; width: 84px !important; min-width: 0; }
