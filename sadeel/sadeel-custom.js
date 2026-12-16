@@ -901,7 +901,8 @@
       var cs = getComputedStyle(b);
       if (cs.display === "none" || cs.visibility === "hidden" || !(cs.position === "fixed" || cs.position === "sticky")) return;
       var r = b.getBoundingClientRect();
-      if (r.height && r.bottom >= vh - 4) h = Math.max(h, vh - r.top + 6);
+      // أي شريط ثابت في النص السفلي من الشاشة (حتى لو فوقه شريط ثاني)
+      if (r.height && r.height < vh * 0.5 && r.top > vh * 0.45 && r.bottom > vh - 200) h = Math.max(h, vh - r.top + 6);
     });
     h = Math.round(h);
     if (h !== LIFT || !varsEl.parentNode) { LIFT = h; setVars(); }
