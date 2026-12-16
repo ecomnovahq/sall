@@ -185,7 +185,80 @@
         var small = img(im.src, 720);
         if (small !== im.src) im.src = small;
       }
+      quickAddGuard(card);
       card.dataset.sdCard = "1";
+    });
+  }
+
+  /* إضافة سريعة من البطاقة: نسأل عن الطول أول بدل ما سلة تختار طول تلقائي */
+  var optCache = {};
+  function productOptions(id) {
+    if (optCache[id]) return optCache[id];
+    optCache[id] = sallaReady.then(function () {
+      return salla.product.fetchOptions([Number(id)]).then(function (r) {
+        var p = r && r.data && r.data[0];
+        return (p && p.options) || [];
+      });
+    }).catch(function () { delete optCache[id]; return null; });
+    return optCache[id];
+  }
+  function quickAddGuard(card) {
+    var m = (card.id || "").match(/(\d+)$/);
+    if (!m) return;
+    var pid = m[1];
+    var footer = $(".s-product-card-content-footer", card);
+    if (!footer || footer.dataset.sdGuard) return;
+    footer.dataset.sdGuard = "1";
+    footer.addEventListener("click", function (e) {
+      var addBtn = e.target.closest && e.target.closest("salla-add-product-button");
+      if (!addBtn) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openQuickPick(card, pid);
+    }, true);
+  }
+  function openQuickPick(card, pid) {
+    var box = $(".s-product-card-image", card);
+    if (!box) return;
+    var old = $(".sd-qpick", box);
+    if (old) { old.remove(); return; }
+    $$(".sd-qpick").forEach(function (x) { x.remove(); });
+    var pick = el("div", "sd-qpick", '<div class="sd-qpick__h"><b>اختاري الطول</b><button type="button" class="sd-qpick__x" aria-label="إغلاق">×</button></div><div class="sd-qpick__body"><span class="sd-qpick__load">لحظة…</span></div>');
+    box.appendChild(pick);
+    $(".sd-qpick__x", pick).addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); pick.remove(); });
+    pick.addEventListener("click", function (e) { e.stopPropagation(); });
+    productOptions(pid).then(function (opts) {
+      var bodyEl = $(".sd-qpick__body", pick);
+      if (opts === null) { location.href = ($(".s-product-card-content-title a", card) || {}).href || location.href; return; }
+      var sizeOpt = (opts || []).filter(function (o) { return /الطول|المقاس|size/i.test(o.name || ""); })[0];
+      var others = (opts || []).filter(function (o) { return o !== sizeOpt && o.required; });
+      if (others.length) { location.href = ($(".s-product-card-content-title a", card) || {}).href; return; }
+      if (!sizeOpt) { addToCart(pid, {}, pick); return; }
+      var sv = savedLen();
+      bodyEl.innerHTML = '<div class="sd-sizes">' + (sizeOpt.details || []).map(function (d) {
+        var out = d.is_out_of_stock || d.out_of_stock;
+        var n = latin(d.name || "").replace(/[^\d]/g, "") || esc(d.name);
+        return '<button type="button" data-oid="' + sizeOpt.id + '" data-did="' + d.id + '"' + (out ? " disabled title=\"نفد\"" : "") + (sv && String(sv.len) === n ? ' class="is-saved"' : "") + ">" + n + "</button>";
+      }).join("") + "</div>" + (sv ? '<small class="sd-qpick__note">مقاسك المحفوظ ' + sv.len + "</small>" : '<small class="sd-qpick__note">50 للأقصر، 60 للأطول. الجدول في صفحة العباية.</small>');
+      $$("button[data-did]", bodyEl).forEach(function (b) {
+        b.addEventListener("click", function (e) {
+          e.preventDefault();
+          var o = {}; o[b.getAttribute("data-oid")] = Number(b.getAttribute("data-did"));
+          $$("button[data-did]", bodyEl).forEach(function (x) { x.classList.toggle("is-on", x === b); });
+          addToCart(pid, o, pick);
+        });
+      });
+    });
+  }
+  function addToCart(pid, options, pick) {
+    var bodyEl = $(".sd-qpick__body", pick);
+    sallaReady.then(function () {
+      return salla.cart.addItem({ id: Number(pid), quantity: 1, options: options });
+    }).then(function () {
+      bodyEl.innerHTML = '<span class="sd-qpick__ok">انضافت لسلتك ✓</span>';
+      setTimeout(function () { pick.remove(); }, 1600);
+    }).catch(function () {
+      bodyEl.innerHTML = '<span class="sd-qpick__load">ما زبطت الإضافة، جربي من صفحة العباية.</span>';
     });
   }
 

@@ -159,6 +159,7 @@ body [class^="sicon-"], body [class*=" sicon-"] { font-family: "sallaicons" !imp
 .site-header__bar { border-bottom: 1px solid rgba(107, 35, 64, .14) !important; box-shadow: none !important; }
 .site-header__bar-inner { min-height: 78px; }
 .site-header, .site-header * { color: var(--sd-ink); }
+.site-header .site-header__topnav, .site-header .site-header__topnav * { color: #F6EEE3 !important; }
 .site-header .header-action, .site-header .header-action i, .site-header .header-action svg { color: var(--sd-ink) !important; }
 .site-header .header-action:hover { background: rgba(107, 35, 64, .08) !important; }
 
@@ -293,6 +294,22 @@ body.product-index h1 {
   .s-product-card-entry .s-product-card-wishlist-btn { width: 36px !important; height: 36px !important; }
   .s-product-card-entry .sd-tag b { font-size: 13px; }
 }
+
+.s-product-entry-quick, .sd-qpick { }
+.sd-qpick {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5; background: rgba(251, 247, 240, .97);
+  padding: 10px 12px 12px; box-shadow: 0 12px 28px -14px rgba(28, 26, 29, .55); animation: sd-rise-up .25s var(--sd-ease);
+}
+@keyframes sd-rise-up { from { opacity: 0; transform: translateY(10px); } }
+.sd-qpick__h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.sd-qpick__h b { font-size: 13px; color: var(--sd-plum); }
+.sd-qpick__x { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--sd-mute); cursor: pointer; }
+.sd-qpick .sd-sizes { margin: 0; gap: 6px; }
+.sd-qpick .sd-sizes button { min-width: 0; flex: 1 0 28%; height: 38px; font-size: 14px; }
+.sd-qpick .sd-sizes button.is-saved { border-color: var(--sd-plum); }
+.sd-qpick__note { display: block; margin-top: 6px; font-size: 11px; color: var(--sd-mute); }
+.sd-qpick__load, .sd-qpick__ok { display: block; font-size: 13px; color: var(--sd-soft); padding: 6px 0; }
+.sd-qpick__ok { color: var(--sd-plum); font-weight: 600; }
 
 /* ---------- 6) صفحة المنتج ---------- */
 body.product-single #main-content h1 { font-weight: 400 !important; line-height: 1.3 !important; color: var(--sd-ink) !important; }
