@@ -545,6 +545,10 @@
       b.classList.toggle("is-on", !!on);
       b.setAttribute("aria-checked", on ? "true" : "false");
     });
+    // قبل اختيار الطول: سلة تكتب «نفدت الكمية» لأن الطول الافتراضي (50) نافد، فنبدلها بتنبيه لطيف
+    var form = sel.closest("form");
+    var avail = $$(".sd-sizes button", opt).some(function (b) { return !b.disabled; });
+    if (form) form.classList.toggle("sd-nolen", !sel.value && avail);
   }
   function pickLen(len, scroll, scope) {
     var b = $$(".sd-sizes button", scope).filter(function (x) { return x.dataset.len === String(len) && !x.disabled; })[0];

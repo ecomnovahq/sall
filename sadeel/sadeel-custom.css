@@ -588,3 +588,10 @@ footer.store-footer .s-contacts-list a, footer.store-footer .s-social-link a { b
 
 /* هوية سَديل فاتحة فقط: نخفي زر الوضع الداكن */
 .site-header__color-scheme { display: none !important; }
+
+/* لوحة الطول في صفحة المنتج */
+salla-product-options.sd-has-chips { background: var(--sd-card) !important; border: 1px solid var(--sd-line) !important; padding: 14px 14px 12px !important; }
+.sd-has-chips .s-product-options-option-label small { display: none !important; }
+.sd-has-chips .s-product-options-option-label { margin-bottom: 0 !important; }
+form.sd-nolen .sticky-product-bar .out-of-stock { font-size: 0 !important; color: transparent !important; }
+form.sd-nolen .sticky-product-bar .out-of-stock::after { content: "اختاري الطول أول"; font-size: 14px; font-weight: 500; color: var(--sd-plum); }
