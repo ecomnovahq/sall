@@ -837,7 +837,9 @@ body.menu-opened #lin-advisor, html.sd-lock #lin-advisor { display: none !import
 
   /* الهيرو: الصورة أول، وبعدها النص في بطاقة فوقها، ولين مختصرة */
   .sd-hero { padding: 0 0 26px; }
-  .sd-hero .sd-wrap { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 0; }
+  .sd-hero .sd-wrap { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 0; align-items: stretch; }
+  .sd-hero__txt, .sd-lincard { max-width: none; width: auto; min-width: 0; }
+  .sd-hero h1 span { white-space: normal; }
   .sd-piece { order: -1; width: 100%; flex: none; }
   .sd-piece__in { width: 100%; height: auto; }
   .sd-frame { position: relative; top: 0; right: 0; width: 100%; max-width: none; height: min(58vh, 480px); }
