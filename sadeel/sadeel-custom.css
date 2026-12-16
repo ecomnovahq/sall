@@ -1237,3 +1237,9 @@ html.sd-ready::before, html.sd-ready::after { opacity: 0; visibility: hidden; an
   .sticky-product-bar salla-quick-buy { flex: 0 0 84px; width: 84px !important; min-width: 0; }
   .sticky-product-bar salla-quick-buy apple-pay-button { width: 84px !important; min-width: 0 !important; }
 }
+
+/* صور بطاقات الثيم تجي من السيرفر بعرض 2160 (نص ميجا للصورة):
+   نخليها مخفية لين JS يبدّلها لحجم البطاقة (data-sd-src)، فما ينحمل الحجم الكبير أبدًا.
+   احتياط: لو JS ما اشتغل، تظهر بعد 6 ثواني */
+.s-product-card-image img:not([data-sd-src]) { display: none; animation: sd-img-fallback 0s linear 6s forwards; }
+@keyframes sd-img-fallback { to { display: block; } }

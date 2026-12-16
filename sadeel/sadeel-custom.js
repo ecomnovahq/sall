@@ -182,6 +182,7 @@
       }
     }
   }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  fixCardImgs();
   var sallaReady = new Promise(function (res) {
     var ok = function () { return window.salla && salla.product && typeof salla.product.fetch === "function"; };
     if (ok()) return res(true);
