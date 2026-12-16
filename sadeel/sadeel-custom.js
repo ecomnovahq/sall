@@ -36,6 +36,34 @@
   ];
   OCC.forEach(function (o) { o.url = ORIGIN + "/" + o.slug + "/c" + o.id; });
 
+  // الصفحات التعريفية (معرّفاتها من لوحة سلة)
+  var PAGES = [
+    { id: 1590441823, t: "سياسة الاستبدال والاسترجاع", sh: "الاستبدال والاسترجاع", s: "سياسة-الإستبدال-والإسترجاع" },
+    { id: 255296139, t: "الشحن والتوصيل", sh: "الشحن والتوصيل", s: "الشحن-والتوصيل" },
+    { id: 1495048596, t: "دليل المقاسات", sh: "دليل المقاسات", s: "دليل-المقاسات" },
+    { id: 545795472, t: "الأسئلة الشائعة", sh: "الأسئلة الشائعة", s: "الأسئلة-الشائعة" },
+    { id: 1030316938, t: "من نحن", sh: "من نحن", s: "من-نحن" },
+    { id: 1278372754, t: "سياسة الخصوصية والاستخدام", sh: "الخصوصية والاستخدام", s: "سياسة-الخصوصية-والاستخدام" }
+  ];
+  PAGES.forEach(function (p) { p.url = ORIGIN + "/" + encodeURIComponent(p.s) + "/page-" + p.id; });
+  function pageUrl(id) { var p = PAGES.filter(function (x) { return x.id === id; })[0]; return p ? p.url : ORIGIN; }
+  var PHONE = "+966568666715", PHONE_TXT = "+966 56 866 6715";
+  var ALL_URL = ORIGIN + "/search?q=" + encodeURIComponent("عباية");
+  function ic(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
+  var I = {
+    truck: ic('<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'),
+    back: ic('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
+    ruler: ic('<rect x="2.5" y="7" width="19" height="10" rx="1"/><path d="M6.5 7v4M10.5 7v3M14.5 7v4M18.5 7v3"/>'),
+    chat: ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>'),
+    phone: ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+    pin: ic('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    search: ic('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+    spark: ic('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'),
+    shield: ic('<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+    cal: ic('<rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    check: ic('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+    arrow: ic('<path d="M15 6l-6 6 6 6"/>')
+  };
   var HERO_PID = 688754577;   // نجد
   var SWATCH_PID = 839029575; // زخرف
   var LENGTHS = [[50, 140, 149], [52, 150, 154], [54, 155, 159], [56, 160, 164], [58, 165, 169], [60, 170, 190]];
@@ -172,11 +200,52 @@
 
   /* ---------- الفوتر ---------- */
   function enhanceFooter() {
-    wordmark($("footer.store-footer .store-footer__logo"));
-    var desc = $("footer.store-footer .store-footer__desc");
+    var f = $("footer.store-footer");
+    if (!f) return;
+    f.classList.add("sd-footer");
+    wordmark($(".store-footer__logo", f));
+    var desc = $(".store-footer__desc", f);
     if (desc && /^\s*سَديل\s*SADEEL\s*$/.test(desc.textContent)) {
-      desc.dataset.sd = "1";
       desc.textContent = "عبايات سودا بقصّات وتفاصيل مختارة لكل مشوار: دوام، عزيمة، زواج، تخرّج، وعمرة. ولين، مستشارتك، تختار معك العباية والطول المناسب.";
+    }
+    // شريط الضمانات
+    var inner = $(".store-footer__inner", f);
+    if (inner && !$(".sd-ftrust", f)) {
+      var items = [
+        [I.truck, "نوصل لكل مدن المملكة", "الشحن من جدة", pageUrl(255296139)],
+        [I.back, "استبدال واسترجاع خلال 5 أيام", "بشروط واضحة", pageUrl(1590441823)],
+        [I.ruler, "أطوال من 50 لين 60", "مع حاسبة المقاس", pageUrl(1495048596)],
+        [I.chat, "لين تساعدك تختارين", "اسأليها بكلامك", "#lin"]
+      ];
+      var t = el("div", "sd-ftrust", '<div class="sd-wrap">' + items.map(function (x) {
+        return '<a href="' + esc(x[3]) + '"' + (x[3] === "#lin" ? " data-lin" : "") + '><span class="sd-ftrust__i">' + x[0] + "</span><span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></a>";
+      }).join("") + "</div>");
+      inner.parentNode.insertBefore(t, inner);
+      var la = $("[data-lin]", t);
+      if (la) la.addEventListener("click", function (e) { e.preventDefault(); askLin(); });
+    }
+    var grid = $(".store-footer__inner > .container", f);
+    var brand = $(".store-footer__brand", f);
+    if (brand && !$(".sd-flin", brand)) {
+      var b = el("button", "sd-flin", '<span class="sd-av">' + linFace("wave") + "</span><span>محتارة؟ اسألي لين</span>");
+      b.type = "button";
+      b.addEventListener("click", function () { askLin(); });
+      var after = $(".store-footer__desc", brand);
+      if (after && after.nextSibling) brand.insertBefore(b, after.nextSibling); else brand.appendChild(b);
+    }
+    if (grid && !$(".sd-fcats", grid)) {
+      var c = el("div", "sd-fcats", "<h3>تسوّقي حسب المشوار</h3><ul>" + OCC.map(function (o) {
+        return '<li><a href="' + esc(o.url) + '">' + esc(o.full) + "</a></li>";
+      }).join("") + '<li><a href="' + esc(ALL_URL) + '">كل العبايات</a></li></ul>');
+      grid.insertBefore(c, $(".store-footer__links", grid) || null);
+    }
+    var lh = $(".store-footer__links h3", f);
+    if (lh && /روابط مهمة/.test(lh.textContent)) lh.textContent = "مساعدة ومعلومات";
+    var ch = $(".store-footer__contact-list h3", f);
+    if (ch && /تواصل معنا/.test(ch.textContent)) ch.textContent = "تواصلي معنا";
+    var contact = $(".store-footer__contact-list", f);
+    if (contact && !$(".sd-fcity", contact)) {
+      contact.appendChild(el("p", "sd-fcity", I.pin + "<span>جدة، المملكة العربية السعودية</span>"));
     }
   }
 
@@ -843,6 +912,7 @@
     try { sizeChips(); } catch (e) { console.warn("[sadeel] sizes", e); }
     try { liftLin(); } catch (e) { console.warn("[sadeel] lift", e); }
     try { enhanceDrawer(); enhanceBottomBar(); } catch (e) { console.warn("[sadeel] drawer", e); }
+    try { enhanceInfoPage(); } catch (e) { console.warn("[sadeel] page", e); }
   }
   function enhanceBottomBar() {
     $$(".mobile-bottom-bar__item").forEach(function (it) {
@@ -852,8 +922,7 @@
     });
   }
   function policyUrl() {
-    var a = $$("a").filter(function (x) { return /الاستبدال|الإستبدال|الاسترجاع|الإسترجاع/.test(x.textContent); })[0];
-    return a ? a.href : ORIGIN + "/" + encodeURIComponent("سياسة-الإستبدال-والإسترجاع") + "/page-1590441823";
+    return pageUrl(1590441823);
   }
   function closeDrawer() { var x = $(".site-nav-drawer__close"); if (x) x.click(); }
   function enhanceDrawer() {
@@ -864,35 +933,121 @@
     if (!list || list.dataset.sd) return;
     list.dataset.sd = "1";
     root.classList.add("sd-drawer");
-    var intro = el("div", "sd-dr-intro", mk("·", "الأقسام") + "<b>وين رايحة؟</b><span>اختاري مشوارك، ونوريك قصّاته.</span>");
-    list.parentNode.insertBefore(intro, list);
+    // روابط التصنيفات من قائمة سلة نفسها (لو تغيّرت من اللوحة) وإلا من القائمة الثابتة
+    var hrefs = {};
     $$("a.site-nav-drawer__link", list).forEach(function (a) {
-      var o = null, path = "";
+      var path = "";
       try { path = decodeURIComponent(new URL(a.href).pathname); } catch (e) {}
-      OCC.forEach(function (x) { if (path.indexOf("/c" + x.id) !== -1) o = x; });
-      a.classList.add("sd-dl");
-      var label = $("span", a);
-      var im = el("span", "sd-dl__im", '<img alt="" loading="lazy">');
-      a.insertBefore(im, a.firstChild);
-      if (label) label.classList.add("sd-dl__t");
-      if (o) {
-        if (label) label.innerHTML = "<b>" + esc(label.textContent.trim()) + "</b><small>" + esc(o.nt) + "</small>";
-        fetchCategory(o.id).then(function (ls) {
-          var p = ls[Math.min(1, ls.length - 1)];
-          if (p && p.image) $("img", im).src = img(p.image.url, 240);
-        });
-      }
+      OCC.forEach(function (o) { if (path.indexOf("/c" + o.id) !== -1) hrefs[o.id] = a.href; });
     });
-    var extra = el("div", "sd-dr-extra",
-      '<button type="button" class="sd-dr-lin"><span class="sd-av">' + linFace("wave") + '</span><span><b>محتارة؟ لين تختار معك</b><small>قولي لها وين رايحة وطولك، وتطلع لك الأنسب.</small></span></button>' +
-      '<div class="sd-dr-links">' +
-        '<button type="button" data-dr-chart>' + IC_RULER + "جدول المقاسات</button>" +
-        (policyUrl() ? '<a href="' + esc(policyUrl()) + '">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>' + "الاستبدال خلال 5 أيام</a>" : "") +
-        '<a href="tel:+966568666715"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>' + "اتصلي بنا</a>" +
-      "</div>");
-    list.parentNode.appendChild(extra);
-    $(".sd-dr-lin", extra).addEventListener("click", function () { closeDrawer(); setTimeout(function () { askLin(); }, 250); });
-    $("[data-dr-chart]", extra).addEventListener("click", function () { closeDrawer(); setTimeout(function () { openChart(null); }, 250); });
+    var wrap = el("div", "sd-dr",
+      '<form class="sd-dr-search" role="search"><label for="sd-dr-q" class="sd-sr">ابحثي في المتجر</label><input id="sd-dr-q" type="search" enterkeyhint="search" placeholder="دوّري عن عباية، مثلاً: تطريز" autocomplete="off"><button type="submit" aria-label="بحث">' + I.search + "</button></form>" +
+      '<div class="sd-dr-h"><b>وين رايحة؟</b><span>اختاري مشوارك ونوريك قصّاته</span></div>' +
+      '<div class="sd-dr-tiles">' + OCC.map(function (o, i) {
+        return '<a class="sd-dr-tile' + (i === OCC.length - 1 ? " is-wide" : "") + '" href="' + esc(hrefs[o.id] || o.url) + '"><img alt="" data-tile="' + o.id + '"><span><b>' + o.t + "</b><small>" + o.nt + "</small></span></a>";
+      }).join("") + "</div>" +
+      '<div class="sd-dr-quick">' +
+        '<a href="' + esc(ALL_URL) + '">' + I.spark + "<span>كل العبايات</span></a>" +
+        '<button type="button" data-dr-chart>' + I.ruler + "<span>جدول المقاسات</span></button>" +
+        '<button type="button" data-dr-lin><span class="sd-av">' + linFace("wave") + "</span><span>اسألي لين</span></button>" +
+      "</div>" +
+      '<nav class="sd-dr-help" aria-label="مساعدة"><b>مساعدة</b>' + PAGES.map(function (p) {
+        return '<a href="' + esc(p.url) + '">' + esc(p.sh) + I.arrow + "</a>";
+      }).join("") + "</nav>" +
+      '<a class="sd-dr-call" href="tel:' + PHONE + '">' + I.phone + '<span>تواصلي معنا<small dir="ltr">' + PHONE_TXT + "</small></span></a>");
+    list.parentNode.insertBefore(wrap, list);
+    list.classList.add("sd-dr-orig");
+    OCC.forEach(function (o) {
+      fetchCategory(o.id).then(function (ls) {
+        var p = ls[Math.min(2, ls.length - 1)];
+        var im = $('[data-tile="' + o.id + '"]', wrap);
+        if (im && p && p.image) im.src = img(p.image.url, 420);
+      });
+    });
+    $(".sd-dr-search", wrap).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = ($("input", this).value || "").trim();
+      if (!q) { $("input", this).focus(); return; }
+      location.href = ORIGIN + "/search?q=" + encodeURIComponent(q);
+    });
+    $("[data-dr-lin]", wrap).addEventListener("click", function () { closeDrawer(); setTimeout(function () { askLin(); }, 250); });
+    $("[data-dr-chart]", wrap).addEventListener("click", function () { closeDrawer(); setTimeout(function () { openChart(null); }, 250); });
+  }
+
+  /* ---------- الصفحات التعريفية ---------- */
+  function enhanceInfoPage() {
+    if (!isPage("page-single")) return;
+    var box = $(".content--single-page");
+    if (!box || box.dataset.sd) return;
+    var entry = $(".content-entry", box), h1 = $("h1", box);
+    if (!entry || !h1) return;
+    box.dataset.sd = "1";
+    var pid = Number((decodeURIComponent(location.pathname).match(/page-(\d+)/) || [])[1]);
+    box.classList.add("sd-pg");
+    var main = el("div", "sd-pg__main");
+    var head = el("header", "sd-pg__head", mk("·", "صفحات مساعدة"));
+    box.insertBefore(main, h1);
+    head.appendChild(h1);
+    main.appendChild(head);
+    main.appendChild(entry);
+    var nav = el("nav", "sd-pg__nav", "<b>صفحات مساعدة</b>" + PAGES.map(function (p) {
+      return '<a href="' + esc(p.url) + '"' + (p.id === pid ? ' aria-current="page"' : "") + ">" + esc(p.sh) + "</a>";
+    }).join(""));
+    nav.setAttribute("aria-label", "صفحات مساعدة");
+    box.insertBefore(nav, main);
+    // «باختصار» تصير بطاقات
+    $$("h2", entry).forEach(function (h2) {
+      if (!/باختصار/.test(h2.textContent)) return;
+      var ul = h2.nextElementSibling;
+      if (!ul || ul.tagName !== "UL" || ul.classList.contains("sd-facts")) return;
+      ul.classList.add("sd-facts");
+      var icons = [I.cal, I.check, I.truck, I.shield];
+      $$("li", ul).forEach(function (li, i) { li.insertAdjacentHTML("afterbegin", '<span class="sd-facts__i">' + icons[i % icons.length] + "</span>"); });
+    });
+    // الأسئلة الشائعة: سؤال وجواب ينطوي
+    if (pid === 545795472 || $$("h3", entry).length >= 4) {
+      $$("h3", entry).forEach(function (h3, i) {
+        var d = el("details", "sd-faq");
+        if (i === 0) d.open = true;
+        var sm = el("summary", "", esc(h3.textContent.trim()));
+        d.appendChild(sm);
+        var body = el("div", "sd-faq__a");
+        var n = h3.nextElementSibling;
+        while (n && n.tagName !== "H3" && n.tagName !== "H2") { var nx = n.nextElementSibling; body.appendChild(n); n = nx; }
+        d.appendChild(body);
+        h3.parentNode.replaceChild(d, h3);
+      });
+    }
+    // دليل المقاسات: أزرار الحاسبة + الجدول التفاعلي
+    if (pid === 1495048596) {
+      var first = $("p", entry);
+      var act = el("div", "sd-pg__act", '<button type="button" class="sd-btn" data-calc>' + IC_CALC + 'احسبي مقاسك</button><button type="button" class="sd-btn sd-btn--ghost" data-lin>اسألي لين</button>');
+      if (first) first.parentNode.insertBefore(act, first.nextSibling); else entry.insertBefore(act, entry.firstChild);
+      $("[data-calc]", act).addEventListener("click", function () { openCalc(null); });
+      $("[data-lin]", act).addEventListener("click", function () { askLin("أبي أعرف رقم عبايتي"); });
+      $$("h2", entry).forEach(function (h2) {
+        if (!/جدول الأطوال/.test(h2.textContent)) return;
+        var ul = h2.nextElementSibling;
+        if (!ul || ul.tagName !== "UL") return;
+        var sv = savedLen();
+        ul.classList.add("sd-lens");
+        $$("li", ul).forEach(function (li) {
+          var b = $("strong, b", li);
+          if (!b) return;
+          var n = b.textContent.replace(/[^\d]/g, "");
+          var rest = li.textContent.replace(b.textContent, "").replace(/^[\s:：]+/, "");
+          li.innerHTML = "<b>" + esc(n) + "</b><span>" + esc(rest) + "</span>" + (sv && String(sv.len) === n ? "<em>مقاسك</em>" : "");
+          if (sv && String(sv.len) === n) li.classList.add("is-mine");
+        });
+      });
+    }
+    // خاتمة لكل صفحة
+    if (!$(".sd-pg__cta", main)) {
+      var cta = el("div", "sd-pg__cta", '<span class="sd-av">' + linFace("present") + '</span><div><b>عندك سؤال ثاني؟</b><small>لين تجاوبك على طول، أو كلمينا على <span dir="ltr">' + PHONE_TXT + "</span></small></div>" +
+        '<div class="sd-pg__cta-b"><button type="button" class="sd-btn" data-lin>اسألي لين</button><a class="sd-btn sd-btn--ghost" href="tel:' + PHONE + '">اتصلي بنا</a></div>');
+      main.appendChild(cta);
+      $("[data-lin]", cta).addEventListener("click", function () { askLin(); });
+    }
   }
   // في الجوال: نرفع لين فوق شريط التنقل السفلي عشان ما تغطيه
   function liftLin() {
