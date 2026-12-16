@@ -562,6 +562,14 @@ footer.store-footer .sd-word b { color: #F6EEE3; font-size: 36px; }
 footer.store-footer .sd-word small { color: #B5A898; }
 footer.store-footer .store-footer__bottom { border-top: 1px dashed rgba(217, 178, 106, .4) !important; color: #B5A898 !important; font-size: 12px; }
 footer.store-footer .s-payments-list-item { background: #fff; border-radius: 4px; }
+footer.store-footer .store-footer__links a, footer.store-footer .store-footer__links a * { color: #E8DCCB !important; }
+/* الثيم يخفي الفوتر في الجوال، ونحتاجه: فيه سياسة الاستبدال ورقم التواصل */
+@media (max-width: 767px) {
+  footer.store-footer .store-footer__inner, footer.store-footer .store-footer__bottom { display: block !important; }
+  footer.store-footer .store-footer__inner { padding-top: 48px !important; }
+  footer.store-footer .store-footer__bottom { padding-bottom: calc(18px + var(--lin-lift, 0px)) !important; }
+  footer.store-footer .s-payments-list { justify-content: center; flex-wrap: wrap; }
+}
 footer.store-footer .s-contacts-list a, footer.store-footer .s-social-link a { border-color: rgba(232, 220, 203, .25) !important; }
 
 /* شريط الجوال السفلي */
@@ -577,3 +585,6 @@ footer.store-footer .s-contacts-list a, footer.store-footer .s-social-link a { b
 @media (prefers-reduced-motion: reduce) {
   .sd-hero *, .sd-ticker__tr, .sd-reveal, .sd-htag { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
+
+/* هوية سَديل فاتحة فقط: نخفي زر الوضع الداكن */
+.site-header__color-scheme { display: none !important; }

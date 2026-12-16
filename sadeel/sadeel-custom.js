@@ -580,6 +580,14 @@
     doc.documentElement.style.setProperty("--lin-lift", h + "px");
   }
   window.addEventListener("resize", function () { try { liftLin(); } catch (e) {} });
+  // الهوية فاتحة فقط: لو الزائرة اختارت الداكن قبل، نرجّعه فاتح
+  function keepLight() {
+    var h = doc.documentElement;
+    if (h.classList.contains("dark")) h.classList.remove("dark");
+    if (/(^|;\s*)theme_color_scheme=dark/.test(doc.cookie)) doc.cookie = "theme_color_scheme=light; path=/; max-age=31536000";
+  }
+  keepLight();
+  new MutationObserver(keepLight).observe(doc.documentElement, { attributes: true, attributeFilter: ["class"] });
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(apply, 120); }
   function boot() {
